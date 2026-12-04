@@ -46,3 +46,7 @@ zig-out/
 *.tgz
 *.zip
 *.jar
+
+# == custom ==
+origin_parser/**
+!origin_parser/fetch_parser.sh

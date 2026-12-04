@@ -3,8 +3,8 @@ package tree_sitter_gmsh_test
 import (
 	"testing"
 
-	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 	tree_sitter_gmsh "github.com/FlowerCA77/tree-sitter-gmsh/bindings/go"
+	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 
 func TestCanLoadGrammar(t *testing.T) {
