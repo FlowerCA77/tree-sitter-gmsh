@@ -50,3 +50,4 @@ zig-out/
 # == custom ==
 origin_parser/**
 !origin_parser/fetch_parser.sh
+!origin_parser/parse_parser.py
