@@ -1,9 +1,5 @@
-[build-system]
-build-backend = "setuptools.build_meta"
-requires = [ "setuptools>=62.4.0", "wheel" ]
-
 [project]
-authors = [ { email = "ca538468142@outlook.com", name = "FlowerCA77" } ]
+authors = [{ name = "FlowerCA77", email = "ca538468142@outlook.com" }]
 classifiers = [
   "Intended Audience :: Developers",
   "Topic :: Software Development :: Compilers",
@@ -11,7 +7,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 description = "Gmsh grammar for tree-sitter"
-keywords = [ "incremental", "parsing", "tree-sitter", "gmsh" ]
+keywords = ["gmsh", "incremental", "parsing", "tree-sitter"]
 license.text = "GPL-3.0-only"
 name = "tree-sitter-gmsh"
 readme = "README.md"
@@ -19,11 +15,14 @@ requires-python = ">=3.10"
 version = "0.1.0"
 
 [project.urls]
-Funding = ""
 Homepage = "https://github.com/FlowerCA77/tree-sitter-gmsh"
 
 [project.optional-dependencies]
-core = [ "tree-sitter~=0.24" ]
+core = ["tree-sitter~=0.24"]
+
+[build-system]
+requires = ["setuptools>=62.4.0", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [tool.cibuildwheel]
 build = "cp310-*"
