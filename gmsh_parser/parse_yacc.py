@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 
-from os import chdir
-from os.path import dirname
-from sys import stderr
+from argparse import ArgumentParser
+from json import dump as jsondump
+from pathlib import Path
+from warnings import warn
 from xml.etree import ElementTree as ET
 
 
@@ -83,29 +84,70 @@ def parse_parser(rules: ET.Element, terminals: ET.Element, nonterminals: ET.Elem
     invalid_lhs = {production["lhs"] for production in productions if production["lhs"] not in nonterminal_table}
 
     if len(unknown_symbols) != 0 or len(useless_rules) != 0 or len(invalid_lhs) != 0:
-        print(f"[WARNING] unknown symbols = {unknown_symbols}", file=stderr)
-        print(f"[WARNING] useless rukes = {useless_rules}", file=stderr)
-        print(f"[WARNING] invalid lhs = {invalid_lhs}", file=stderr)
+        warn(f"unknown symbols = {unknown_symbols}")
+        warn(f"useless rukes = {useless_rules}")
+        warn(f"invalid lhs = {invalid_lhs}")
 
     return productions, terminal_table, nonterminal_table
 
 
-if __name__ == "__main__":
-    chdir(dirname(__file__))
+def main():
+    parser = ArgumentParser(description="Extract Gmsh parser grammar from Bison XML.")
 
-    tree = ET.parse("./assets/Gmsh.xml")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        required=True,
+        help="Input Bison XML file",
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="Output parser JSON file",
+    )
+
+    args = parser.parse_args()
+
+    tree = ET.parse(args.input)
     root = tree.getroot()
 
-    if (grammar := root.find("grammar")) is not None:
-        if (rules := grammar.find("rules")) is not None:
-            if (terminals := grammar.find("terminals")) is not None:
-                if (nonterminals := grammar.find("nonterminals")) is not None:
-                    parse_parser(rules, terminals, nonterminals)
-                else:
-                    raise ValueError("Cannot identify <nonterminals /> in <grammar />")
-            else:
-                raise ValueError("Cannot identify <terminals /> in <grammar />")
-        else:
-            raise ValueError("Cannot identify <rules /> in <grammar />")
-    else:
-        raise ValueError("Cannot identify <grammar /> in Gmsh.xml")
+    grammar = root.find("grammar")
+    if grammar is None:
+        raise ValueError("Cannot identify <grammar /> in Bison XML")
+
+    rules = grammar.find("rules")
+    terminals = grammar.find("terminals")
+    nonterminals = grammar.find("nonterminals")
+
+    if rules is None:
+        raise ValueError("Cannot identify <rules /> in <grammar />")
+
+    if terminals is None:
+        raise ValueError("Cannot identify <terminals /> in <grammar />")
+
+    if nonterminals is None:
+        raise ValueError("Cannot identify <nonterminals /> in <grammar />")
+
+    productions, terminal_table, nonterminal_table = parse_parser(
+        rules,
+        terminals,
+        nonterminals,
+    )
+
+    output = {
+        "productions": productions,
+        "terminals": terminal_table,
+        "nonterminals": nonterminal_table,
+    }
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+
+    with args.output.open("w", encoding="utf-8") as f:
+        jsondump(output, f, ensure_ascii=False, indent=4)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
