@@ -40,7 +40,7 @@ endif()
 
 find_package(BISON 3.8 REQUIRED)
 find_package(FLEX 2.6 REQUIRED)
-find_package(Python3 3.14 REQUIRED COMPONENTS Interpreter)
+find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
 find_program(CARGO cargo REQUIRED)
 
 message(STATUS "Bison: ${BISON_EXECUTABLE} (${BISON_VERSION})")
@@ -57,7 +57,7 @@ set(GMSH_PARSER_DIR "${GMSH_DIR}/src/parser")
 
 set(BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 
-set(GMSH_BUILD_DIR "${GMSH_DIR}/build")
+set(GMSH_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/gmsh")
 set(GMSH_OBJECT_DIR "${GMSH_BUILD_DIR}/CMakeFiles/shared.dir")
 
 set(GMSH_COMPILE_COMMANDS

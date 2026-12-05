@@ -38,7 +38,7 @@ set(LEX_HACKER_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/lex_hacker")
 add_custom_target(lex_hacker
     COMMAND "${CMAKE_COMMAND}" -E env
         "LEX_THEIF_LIB_DIR=${CMAKE_CURRENT_BINARY_DIR}/lex_theif"
-        "${CARGO}" +nightly build
+        "${CARGO}" build
             --manifest-path "${LEX_HACKER_MANIFEST}"
             --release
             --locked
