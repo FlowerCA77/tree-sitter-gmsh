@@ -6,6 +6,7 @@ authors = [{ name = "FlowerCA77", email = "ca538468142@outlook.com" }]
 dependencies = [
     "lief>=1.0.0",
     "networkx>=3.7",
+    "rich>=15.0.0",
     "typer>=0.29.3",
 ]
 

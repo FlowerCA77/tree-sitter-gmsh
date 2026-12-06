@@ -36,6 +36,7 @@ source = { editable = "." }
 dependencies = [
     { name = "lief" },
     { name = "networkx" },
+    { name = "rich" },
     { name = "typer" },
 ]
 
@@ -43,6 +44,7 @@ dependencies = [
 requires-dist = [
     { name = "lief", specifier = ">=1.0.0" },
     { name = "networkx", specifier = ">=3.7" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "typer", specifier = ">=0.29.3" },
 ]
 

@@ -1,43 +1,27 @@
+import lief
+from rich.console import Console
 from typer import Typer
+
+from .subcli.inspect import inspect_app
+
+console = Console()
 
 app = Typer(
     name="discover-symbols",
     help="Analyze object-file symbol dependencies.",
+    no_args_is_help=True,
 )
 
-##################
-### Somke test ###
-### TEMP CODE  ###
-##################   START HERE
 
-# ruff: noqa
-# fmt: off
-
-import lief
-from pathlib import Path
+@app.callback()
+def callback():
+    pass
 
 
-@app.command()
-def lief_smoketest(fp: Path):
-    binary = lief.MachO.parse(fp)
-    assert binary is not None
-
-    for macho in binary:
-        print(macho.header.file_type)
-
-        for symbol in macho.symbols:
-            print(
-                symbol.name,                ",",
-                symbol.demangled_name,      ",",
-                symbol.type,                ",",
-                symbol.category,            ",",
-                symbol.origin,              ",",
-                symbol.is_external,         ",",
-                symbol.description,         ",",
-            )
+@app.command(name="version")
+def version():
+    console.print("LIEF Version:", lief.__version__)  # ty: ignore[missing-attribute]
+    console.print("LIEF Extended:", lief._lief.__extended__)  # ty: ignore[missing-attribute]
 
 
-# fmt: on
-# ruff: noqa: enable=all
-
-##################   END HERE
+app.add_typer(inspect_app)
