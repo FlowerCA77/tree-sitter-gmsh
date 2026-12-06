@@ -42,11 +42,13 @@ find_package(BISON 3.8 REQUIRED)
 find_package(FLEX 2.6 REQUIRED)
 find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
 find_program(CARGO cargo REQUIRED)
+find_program(UV_EXECUTABLE uv REQUIRED)
 
 message(STATUS "Bison: ${BISON_EXECUTABLE} (${BISON_VERSION})")
 message(STATUS "Flex: ${FLEX_EXECUTABLE} (${FLEX_VERSION})")
 message(STATUS "Python: ${Python3_EXECUTABLE} (${Python3_VERSION})")
 message(STATUS "Cargo: ${CARGO}")
+message(STATUS "uv: ${UV_EXECUTABLE}")
 
 # ---------------------------------------------------------------------------
 # 2. Project paths
@@ -54,24 +56,16 @@ message(STATUS "Cargo: ${CARGO}")
 
 set(GMSH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../gmsh")
 set(GMSH_PARSER_DIR "${GMSH_DIR}/src/parser")
-
 set(BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}")
-
 set(GMSH_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/gmsh")
 set(GMSH_OBJECT_DIR "${GMSH_BUILD_DIR}/CMakeFiles/shared.dir")
-
-set(GMSH_COMPILE_COMMANDS
-    "${GMSH_BUILD_DIR}/compile_commands.json"
-)
-set(GMSH_SCANNER_OBJECT
-    "${GMSH_OBJECT_DIR}/src/parser/Gmsh.yy.cpp.o"
-)
-
+set(GMSH_COMPILE_COMMANDS"${GMSH_BUILD_DIR}/compile_commands.json")
+set(GMSH_SCANNER_OBJECT"${GMSH_OBJECT_DIR}/src/parser/Gmsh.yy.cpp.o")
 set(PARSER_XML "${BUILD_DIR}/Gmsh.xml")
 set(PARSER_JSON "${BUILD_DIR}/Gmsh.parser.json")
-
 set(SCANNER_SOURCE "${BUILD_DIR}/Gmsh.yy.cpp")
 set(SYMBOL_REPORT "${BUILD_DIR}/Gmsh.sym.csv")
+set(DISCOVER_SYMBOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/discover_symbols")
 
 if(NOT EXISTS "${GMSH_PARSER_DIR}/Gmsh.l"
    OR NOT EXISTS "${GMSH_PARSER_DIR}/Gmsh.y")
@@ -104,6 +98,7 @@ add_custom_command(
         "${GMSH_PARSER_DIR}/Gmsh.y"
 
     COMMENT "Generating Gmsh parser with Bison"
+
     VERBATIM
 )
 
@@ -124,6 +119,7 @@ add_custom_command(
         "${CMAKE_CURRENT_SOURCE_DIR}/parse_yacc.py"
 
     COMMENT "Extracting Gmsh grammar"
+
     VERBATIM
 )
 
@@ -155,6 +151,7 @@ add_custom_target(gmsh_build
         "${GMSH_SCANNER_OBJECT}"
 
     COMMENT "Configuring and building Gmsh shared target"
+
     VERBATIM
 )
 
@@ -163,8 +160,10 @@ add_custom_target(gmsh_build
 # ---------------------------------------------------------------------------
 
 add_custom_target(discover_symbols
-    COMMAND "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/discover_symbols.py"
+    COMMAND "${UV_EXECUTABLE}" run
+        --project "${DISCOVER_SYMBOLS_DIR}"
+        --locked
+        discover-symbols
         --compile-commands "${GMSH_COMPILE_COMMANDS}"
         --scanner-object "${GMSH_SCANNER_OBJECT}"
         --object-dir "${GMSH_OBJECT_DIR}"
@@ -173,9 +172,11 @@ add_custom_target(discover_symbols
     BYPRODUCTS "${SYMBOL_REPORT}"
 
     DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/discover_symbols.py"
+        "${DISCOVER_SYMBOLS_DIR}/pyproject.toml"
+        "${DISCOVER_SYMBOLS_DIR}/uv.lock"
 
     COMMENT "Discovering Gmsh scanner symbol dependencies"
+
     VERBATIM
 )
 

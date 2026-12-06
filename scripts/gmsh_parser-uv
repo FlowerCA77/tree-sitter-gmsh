@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+
+exec uv --project "$ROOT/gmsh_parser/discover_symbols" "$@"

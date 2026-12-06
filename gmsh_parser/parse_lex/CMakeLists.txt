@@ -14,6 +14,7 @@ add_custom_command(
         "${GMSH_PARSER_DIR}/Gmsh.l"
 
     COMMENT "Generating Gmsh scanner with Flex"
+
     VERBATIM
 )
 
@@ -53,6 +54,7 @@ add_custom_target(lex_hacker
         "${LEX_HACKER_DIR}/src/main.rs"
 
     COMMENT "Building Rust lexer frontend"
+
     VERBATIM
 )
 
