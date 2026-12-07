@@ -53,7 +53,7 @@ add_custom_target(lex_hacker
         "${LEX_HACKER_MANIFEST}"
         "${LEX_HACKER_DIR}/Cargo.lock"
         "${LEX_HACKER_DIR}/build.rs"
-        "${LEX_HACKER_DIR}/src/main.rs"
+        "${LEX_HACKER_DIR}/src/lib.rs"
 
     COMMENT "Building Rust lexer frontend"
 

@@ -1,4 +1,5 @@
 add_executable(lex_theif
+    src/main.cpp
     src/rule_inventory.cpp
     src/action_analyzer.cpp
     src/l1_extractor.cpp
