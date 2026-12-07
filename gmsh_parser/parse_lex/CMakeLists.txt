@@ -52,6 +52,14 @@ add_custom_target(lex_hacker
     VERBATIM
 )
 
+add_custom_target(
+    OUTPUT
+        "${LEX_HACKER_TARGET_DIR}/release/liblex_hacker.a"
+
+    DEPENDS
+        lex_hacker
+)
+
 # ---------------------------------------------------------------------------
 #  C++ lexer adapter
 # ---------------------------------------------------------------------------

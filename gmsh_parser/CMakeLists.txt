@@ -42,7 +42,6 @@ find_package(BISON 3.8 REQUIRED)
 find_package(FLEX 2.6 REQUIRED)
 find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
 find_program(CARGO cargo REQUIRED)
-find_program(UV_EXECUTABLE uv REQUIRED)
 
 message(STATUS "Bison: ${BISON_EXECUTABLE} (${BISON_VERSION})")
 message(STATUS "Flex: ${FLEX_EXECUTABLE} (${FLEX_VERSION})")

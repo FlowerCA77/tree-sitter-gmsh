@@ -8,6 +8,13 @@
 extern "C" {
 #endif
 
+typedef enum { LEXER_OK = 0, LEXER_EOF, LEXER_NO_MATCH, LEXER_ERROR } LexerStatus;
+
+typedef struct {
+    uint32_t token;
+    size_t consumed;
+} LexerResult;
+
 typedef struct HackerEngine HackerEngine;
 
 typedef struct {
@@ -18,7 +25,7 @@ typedef struct {
 typedef struct {
     void *context;
     int32_t (*reset)(void *context);
-    int32_t (*execute)(void *context, const uint8_t *input, size_t input_len, uint32_t *token);
+    int32_t (*execute)(void *context, const uint8_t *input, size_t input_len, LexerResult *result);
 } HackerEnvironment;
 
 HackerEngine *hacker_create(const HackerConfig *config, const HackerEnvironment *environment);
