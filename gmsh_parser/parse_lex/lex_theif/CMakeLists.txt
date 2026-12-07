@@ -11,6 +11,7 @@ add_executable(lex_theif
 target_link_libraries(lex_theif
     PRIVATE
         gmsh_shared
+        "${LEX_HACKER_TARGET_DIR}/release/liblex_hacker.a"
 )
 
 target_include_directories(lex_theif

@@ -23,12 +23,6 @@ add_custom_target(generate_scanner
 )
 
 # ---------------------------------------------------------------------------
-#  C++ lexer adapter
-# ---------------------------------------------------------------------------
-
-add_subdirectory(lex_theif)
-
-# ---------------------------------------------------------------------------
 #  Rust lexer frontend
 # ---------------------------------------------------------------------------
 
@@ -37,13 +31,11 @@ set(LEX_HACKER_MANIFEST "${LEX_HACKER_DIR}/Cargo.toml")
 set(LEX_HACKER_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/lex_hacker")
 
 add_custom_target(lex_hacker
-    COMMAND "${CMAKE_COMMAND}" -E env
-        "LEX_THEIF_LIB_DIR=${CMAKE_CURRENT_BINARY_DIR}/lex_theif"
-        "${CARGO}" build
-            --manifest-path "${LEX_HACKER_MANIFEST}"
-            --release
-            --locked
-            --target-dir "${LEX_HACKER_TARGET_DIR}"
+    COMMAND "${CARGO}" build
+        --manifest-path "${LEX_HACKER_MANIFEST}"
+        --release
+        --locked
+        --target-dir "${LEX_HACKER_TARGET_DIR}"
 
     WORKING_DIRECTORY "${LEX_HACKER_DIR}"
 
@@ -60,7 +52,12 @@ add_custom_target(lex_hacker
     VERBATIM
 )
 
-add_dependencies(lex_hacker lex_theif)
+# ---------------------------------------------------------------------------
+#  C++ lexer adapter
+# ---------------------------------------------------------------------------
+
+add_subdirectory(lex_theif)
+add_dependencies(lex_theif lex_hacker)
 
 # ---------------------------------------------------------------------------
 #  Lexer subsystem
