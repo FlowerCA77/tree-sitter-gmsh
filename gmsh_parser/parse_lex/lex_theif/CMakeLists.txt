@@ -1,8 +1,34 @@
-add_library(lex_theif STATIC
-    src/adapter.cpp
+add_executable(lex_theif
+    src/rule_inventory.cpp
+    src/action_analyzer.cpp
+    src/l1_extractor.cpp
+    src/fake_gmsh.cpp
+    src/lexer_api.cpp
+    src/pipeline.cpp
+)
+
+target_link_libraries(lex_theif
+    PRIVATE
+        gmsh_shared
+)
+
+target_include_directories(lex_theif
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${GMSH_DIR}/src"
 )
 
 target_compile_features(lex_theif
     PRIVATE
         cxx_std_20
 )
+
+add_dependencies(lex_theif gmsh_build)
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

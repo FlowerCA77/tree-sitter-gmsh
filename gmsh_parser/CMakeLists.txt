@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(gmsh_parser LANGUAGES C CXX)
 
 # ---------------------------------------------------------------------------
-# 1. Locate tools
+#  Locate tools
 # ---------------------------------------------------------------------------
 
 if(APPLE)
@@ -51,7 +51,7 @@ message(STATUS "Cargo: ${CARGO}")
 message(STATUS "uv: ${UV_EXECUTABLE}")
 
 # ---------------------------------------------------------------------------
-# 2. Project paths
+#  Project paths
 # ---------------------------------------------------------------------------
 
 set(GMSH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../gmsh")
@@ -65,7 +65,6 @@ set(PARSER_XML "${BUILD_DIR}/Gmsh.xml")
 set(PARSER_JSON "${BUILD_DIR}/Gmsh.parser.json")
 set(SCANNER_SOURCE "${BUILD_DIR}/Gmsh.yy.cpp")
 set(SYMBOL_REPORT "${BUILD_DIR}/Gmsh.sym.csv")
-set(DISCOVER_SYMBOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/discover_symbols")
 
 if(NOT EXISTS "${GMSH_PARSER_DIR}/Gmsh.l"
    OR NOT EXISTS "${GMSH_PARSER_DIR}/Gmsh.y")
@@ -76,7 +75,7 @@ if(NOT EXISTS "${GMSH_PARSER_DIR}/Gmsh.l"
 endif()
 
 # ---------------------------------------------------------------------------
-# 3. Bison: Gmsh.y -> XML and parser source
+#  Bison: Gmsh.y -> XML and parser source
 # ---------------------------------------------------------------------------
 
 add_custom_command(
@@ -103,7 +102,7 @@ add_custom_command(
 )
 
 # ---------------------------------------------------------------------------
-# 4. Python: Bison XML -> parser JSON
+#  Python: Bison XML -> parser JSON
 # ---------------------------------------------------------------------------
 
 add_custom_command(
@@ -128,62 +127,42 @@ add_custom_target(parser ALL
 )
 
 # ---------------------------------------------------------------------------
-# 5. Build Gmsh as an external project
+#  Build Gmsh as an external project
 # ---------------------------------------------------------------------------
 
-add_custom_target(gmsh_build
-    COMMAND "${CMAKE_COMMAND}"
-        -S "${GMSH_DIR}"
-        -B "${GMSH_BUILD_DIR}"
-        -G Ninja
+include(ExternalProject)
+
+ExternalProject_Add(gmsh_build
+    SOURCE_DIR "${GMSH_DIR}"
+    BINARY_DIR "${GMSH_BUILD_DIR}"
+
+    CMAKE_GENERATOR Ninja
+
+    CMAKE_ARGS
         -DCMAKE_BUILD_TYPE=Debug
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
         -DENABLE_BUILD_DYNAMIC=ON
+        -DENABLE_BUILD_LIB=ON
+        -DENABLE_PRIVATE_API=ON
         -DENABLE_FLTK=0
+        "-DCMAKE_INSTALL_PREFIX:PATH=${GMSH_BUILD_DIR}/install"
 
-    COMMAND "${CMAKE_COMMAND}" --build
-        "${GMSH_BUILD_DIR}"
-        --target shared
-        --parallel
+    BUILD_COMMAND
+        "${CMAKE_COMMAND}" --build <BINARY_DIR> --parallel
 
-    BYPRODUCTS
-        "${GMSH_COMPILE_COMMANDS}"
-        "${GMSH_SCANNER_OBJECT}"
+    BUILD_BYPRODUCTS
+        "${GMSH_BUILD_DIR}/libgmsh.dylib"
+        "${GMSH_BUILD_DIR}/libgmsh.a"
+
+    LOG_BUILD FALSE
+
+    USES_TERMINAL_BUILD TRUE
 
     COMMENT "Configuring and building Gmsh shared target"
-
-    VERBATIM
 )
 
 # ---------------------------------------------------------------------------
-# 6. Discover symbols in Gmsh object files
-# ---------------------------------------------------------------------------
-
-add_custom_target(discover_symbols
-    COMMAND "${UV_EXECUTABLE}" run
-        --project "${DISCOVER_SYMBOLS_DIR}"
-        --locked
-        discover-symbols
-        --compile-commands "${GMSH_COMPILE_COMMANDS}"
-        --scanner-object "${GMSH_SCANNER_OBJECT}"
-        --object-dir "${GMSH_OBJECT_DIR}"
-        --output "${SYMBOL_REPORT}"
-
-    BYPRODUCTS "${SYMBOL_REPORT}"
-
-    DEPENDS
-        "${DISCOVER_SYMBOLS_DIR}/pyproject.toml"
-        "${DISCOVER_SYMBOLS_DIR}/uv.lock"
-
-    COMMENT "Discovering Gmsh scanner symbol dependencies"
-
-    VERBATIM
-)
-
-add_dependencies(discover_symbols gmsh_build)
-
-# ---------------------------------------------------------------------------
-# 7. Lexer subsystem
+#  Lexer subsystem
 # ---------------------------------------------------------------------------
 
 add_subdirectory(parse_lex)

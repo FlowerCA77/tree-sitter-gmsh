@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# 1. Flex: Gmsh.l -> scanner source
+#  Flex: Gmsh.l -> scanner source
 # ---------------------------------------------------------------------------
 
 add_custom_command(
@@ -23,13 +23,13 @@ add_custom_target(generate_scanner
 )
 
 # ---------------------------------------------------------------------------
-# 2. C++ lexer adapter
+#  C++ lexer adapter
 # ---------------------------------------------------------------------------
 
 add_subdirectory(lex_theif)
 
 # ---------------------------------------------------------------------------
-# 3. Rust lexer frontend
+#  Rust lexer frontend
 # ---------------------------------------------------------------------------
 
 set(LEX_HACKER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lex_hacker")
@@ -47,6 +47,8 @@ add_custom_target(lex_hacker
 
     WORKING_DIRECTORY "${LEX_HACKER_DIR}"
 
+    USES_TERMINAL
+
     DEPENDS
         "${LEX_HACKER_MANIFEST}"
         "${LEX_HACKER_DIR}/Cargo.lock"
@@ -61,7 +63,7 @@ add_custom_target(lex_hacker
 add_dependencies(lex_hacker lex_theif)
 
 # ---------------------------------------------------------------------------
-# 4. Lexer subsystem
+#  Lexer subsystem
 # ---------------------------------------------------------------------------
 
 add_custom_target(parse_lex ALL)
@@ -71,3 +73,12 @@ add_dependencies(parse_lex
     lex_theif
     lex_hacker
 )
+
+add_library(gmsh_shared SHARED IMPORTED GLOBAL)
+
+set_target_properties(gmsh_shared PROPERTIES
+    IMPORTED_LOCATION
+        "${GMSH_BUILD_DIR}/libgmsh.dylib"
+)
+
+add_dependencies(gmsh_shared gmsh_build)

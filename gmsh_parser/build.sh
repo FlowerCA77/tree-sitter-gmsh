@@ -3,17 +3,20 @@
 set -eu
 
 # ---------------------------------------------------------------------------
-# 1. Resolve project directory
+#  Resolve project directory
 # ---------------------------------------------------------------------------
 
 PROJECT_DIR=$(
-    CDPATH= cd "$(dirname "$0")" && pwd
+    CDPATH="cd \"$(dirname "$0")\"" && pwd
 )
 
 BUILD_DIR="${PROJECT_DIR}/build"
 
+printf "\nProject Directory: %b" "${PROJECT_DIR}"
+printf "\nBuild Directory: %b\n\n" "${BUILD_DIR}"
+
 # ---------------------------------------------------------------------------
-# 2. Optional clean build
+#  Optional clean build
 # ---------------------------------------------------------------------------
 
 if [ "${1:-}" = "--clean" ]; then
@@ -23,36 +26,37 @@ fi
 mkdir -p "${BUILD_DIR}"
 
 # ---------------------------------------------------------------------------
-# 3. Configure
+#  Configure
 # ---------------------------------------------------------------------------
 
 cmake \
     -S "${PROJECT_DIR}" \
     -B "${BUILD_DIR}" \
     -G Ninja \
-    --graphviz="${BUILD_DIR}/cmake-targets.dot"
+    --graphviz="${BUILD_DIR}/cmake-targets.dot" \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 # ---------------------------------------------------------------------------
-# 4. Build
+#  Build
 # ---------------------------------------------------------------------------
 
 cmake --build "${BUILD_DIR}" --parallel
 
 # ---------------------------------------------------------------------------
-# 5. Export Ninja build graph
+#  Export Ninja build graph
 # ---------------------------------------------------------------------------
 
 ninja -C "${BUILD_DIR}" -t graph all \
     >"${BUILD_DIR}/ninja-graph.dot"
 
 # ---------------------------------------------------------------------------
-# 6. Render graphs
+#  Render graphs
 # ---------------------------------------------------------------------------
 
-dot -Tpng "${BUILD_DIR}/cmake-targets.dot" \
-    -o "${BUILD_DIR}/cmake-targets.png"
-
-dot -Tpng "${BUILD_DIR}/ninja-graph.dot" \
-    -o "${BUILD_DIR}/ninja-graph.png"
+find "$BUILD_DIR" -type f -name '*.dot' -exec sh -c '
+    for dotfile do
+        dot -Tpng "$dotfile" -o "${dotfile%.dot}.png"
+    done
+' sh {} +
 
 printf '\nBuild completed successfully.\n'
