@@ -20,7 +20,7 @@ Homepage = "https://github.com/FlowerCA77/tree-sitter-gmsh"
 core = ["tree-sitter~=0.24"]
 
 [build-system]
-requires = ["setuptools>=62.4.0", "wheel"]
+requires = ["setuptools>=70.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.cibuildwheel]
