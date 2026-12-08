@@ -1,4 +1,4 @@
-module github.com/FlowerCA77/tree-sitter-gmsh.git
+module github.com/FlowerCA77/tree-sitter-gmsh
 
 go 1.22
 

@@ -5,14 +5,12 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/FlowerCA77/tree-sitter-gmsh.git.git"
+    "url": "git+https://github.com/FlowerCA77/tree-sitter-gmsh.git"
   },
-  "funding": "",
   "license": "GPL-3.0-only",
   "author": {
     "name": "FlowerCA77",
     "email": "ca538468142@outlook.com",
-    "url": ""
   },
   "main": "bindings/node",
   "types": "bindings/node",

@@ -1,18 +1,17 @@
 [package]
-authors = [ "FlowerCA77 <ca538468142@outlook.com>" ]
-autoexamples = false
-categories = [ "parser-implementations", "parsing", "text-editors" ]
-description = "Gmsh scripting language grammar for tree-sitter"
-edition = "2024"
-keywords = [ "incremental", "parsing", "tree-sitter", "gmsh" ]
-license = "GPL-3.0-only"
 name = "tree-sitter-gmsh"
-readme = "README.md"
-repository = "https://github.com/FlowerCA77/tree-sitter-gmsh.git"
 version = "0.1.0"
+edition = "2024"
+description = "Gmsh scripting language grammar for tree-sitter"
+readme = "README.md"
+repository = "https://github.com/FlowerCA77/tree-sitter-gmsh"
+license = "GPL-3.0-only"
+keywords = ["gmsh", "incremental", "parsing", "tree-sitter"]
+categories = ["parser-implementations", "parsing", "text-editors"]
+autoexamples = false
 
 build = "bindings/rust/build.rs"
-include = [ "bindings/rust/*", "grammar.js", "queries/*", "src/*", "tree-sitter.json", "/LICENSE" ]
+include = ["bindings/rust/*", "grammar.js", "queries/*", "src/*", "tree-sitter.json", "/LICENSE"]
 
 [lib]
 path = "bindings/rust/lib.rs"
@@ -20,8 +19,8 @@ path = "bindings/rust/lib.rs"
 [dependencies]
 tree-sitter-language = "0.1"
 
-[build-dependencies]
-cc = "1.2"
-
 [dev-dependencies]
 tree-sitter = "0.27.2"
+
+[build-dependencies]
+cc = "1.2"

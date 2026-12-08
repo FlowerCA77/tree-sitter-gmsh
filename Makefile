@@ -1,5 +1,5 @@
 LANGUAGE_NAME := tree-sitter-gmsh
-HOMEPAGE_URL := https://github.com/FlowerCA77/tree-sitter-gmsh.git
+HOMEPAGE_URL := https://github.com/FlowerCA77/tree-sitter-gmsh
 VERSION := 0.1.0
 DESCRIPTION := Gmsh scripting language grammar for tree-sitter
 

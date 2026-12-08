@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.13)
 project(tree-sitter-gmsh
         VERSION "0.1.0"
         DESCRIPTION "Gmsh scripting language grammar for tree-sitter"
-        HOMEPAGE_URL "https://github.com/FlowerCA77/tree-sitter-gmsh.git"
+        HOMEPAGE_URL "https://github.com/FlowerCA77/tree-sitter-gmsh"
         LANGUAGES C)
 
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
@@ -38,7 +38,7 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/src/parser.c"
 
 add_library(tree-sitter-gmsh src/parser.c)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/scanner.c)
-  target_sources(tree-sitter-gmsh PRIVATE src/scanner.c)
+    target_sources(tree-sitter-gmsh PRIVATE src/scanner.c)
 endif()
 target_include_directories(tree-sitter-gmsh
                            PRIVATE src

@@ -22,12 +22,10 @@
       {
         "name": "FlowerCA77",
         "email": "ca538468142@outlook.com",
-        "url": ""
       }
     ],
     "links": {
-      "repository": "https://github.com/FlowerCA77/tree-sitter-gmsh.git",
-      "funding": ""
+      "repository": "https://github.com/FlowerCA77/tree-sitter-gmsh",
     }
   },
   "bindings": {
