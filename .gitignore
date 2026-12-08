@@ -48,4 +48,4 @@ zig-out/
 *.jar
 
 # Temporary dirs
-assets/
+/assets/

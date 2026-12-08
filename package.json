@@ -10,7 +10,7 @@
   "license": "GPL-3.0-only",
   "author": {
     "name": "FlowerCA77",
-    "email": "ca538468142@outlook.com",
+    "email": "ca538468142@outlook.com"
   },
   "main": "bindings/node",
   "types": "bindings/node",
