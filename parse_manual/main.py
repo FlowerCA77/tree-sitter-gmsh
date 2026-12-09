@@ -29,12 +29,12 @@ TOKEN_RE = re.compile(
     r"\s+"
     r"|\.\.\."
     r"|[A-Za-z_][A-Za-z_0-9]*"
-    r"|(?:\+=|-=|\*=|/=|==|!=|&&|\|\||::)"
+    r"|(?:\+\+|--|<<|>>|\+=|-=|\*=|/=|==|!=|&&|\|\||::)"
     r"|.",
     re.DOTALL,
 )
 OPERATOR_TOKEN_RE = re.compile(
-    r"\s+|(?:<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=)|.",
+    r"\s+|(?:\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=)|.",
     re.DOTALL,
 )
 
@@ -104,8 +104,6 @@ def tokenize_text(
             continue
         if token == "...":
             result.append(("repeat", token))
-        elif token == "|" and not operator_mode or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", token):
-            result.append(("literal", token))
         else:
             result.append(("literal", token))
     return result

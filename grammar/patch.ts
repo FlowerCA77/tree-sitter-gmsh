@@ -3,7 +3,7 @@
 const patches = [
     {
         id: "expr-alias",
-        enabled: true,
+        enabled: false,
         title: "Add expr alias",
         description: "Add expr as an alias of expression.",
         reason: "The Manual uses expr in the boundary-layer extrusion syntax, but does not define an independent expr production.",
@@ -17,7 +17,7 @@ const patches = [
     },
     {
         id: "boolean-list-non-empty",
-        enabled: true,
+        enabled: false,
         title: "Require at least one entity declaration",
         description: "Replace the zero-or-more repetition in boolean_list with a one-or-more repetition.",
         reason: "The Manual's ellipsis denotes repetition of the preceding entity declaration, which already occurs once in the syntax.",
@@ -32,7 +32,7 @@ const patches = [
     },
     {
         id: "layers-non-empty",
-        enabled: true,
+        enabled: false,
         title: "Require at least one Recombine clause",
         description: "Replace the zero-or-more repetition with one-or-more repetition.",
         reason: "The Manual explicitly presents one Recombine clause before the ellipsis.",
