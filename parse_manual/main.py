@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from lxml import etree
+from lxml import etree  # ty: ignore[import-not-found]
 
 CHAPTER_TITLE = "Gmsh scripting language"
 SECTION_TAGS = {"section", "subsection", "subsubsection"}
@@ -15,47 +15,14 @@ SECTION_TAGS = {"section", "subsection", "subsubsection"}
 # "production" means a Texinfo example; "named-table" means a
 # metasyntactic variable followed by an ftable; "table" means a
 # section containing exactly one ftable.
-SPECS = [
-    ("comment-delimiters", ["General scripting commands", "Comments"], "comments"),
-    ("expression", ["General scripting commands", "Floating point expressions"], "production"),
-    ("expression-list", ["General scripting commands", "Floating point expressions"], "production"),
-    ("expression-list-item", ["General scripting commands", "Floating point expressions"], "production"),
-    ("expression-list-or-all", ["General scripting commands", "Floating point expressions"], "production"),
-    ("string-expression", ["General scripting commands", "String expressions"], "production"),
-    ("string-expression-list", ["General scripting commands", "String expressions"], "production"),
-    ("color-expression", ["General scripting commands", "Color expressions"], "production"),
-    ("operator-unary-left", ["General scripting commands", "Operators"], "named-table"),
-    ("operator-unary-right", ["General scripting commands", "Operators"], "named-table"),
-    ("operator-binary", ["General scripting commands", "Operators"], "named-table"),
-    ("operator-ternary-left", ["General scripting commands", "Operators"], "named-table"),
-    ("operator-ternary-right", ["General scripting commands", "Operators"], "named-table"),
-    ("built-in-function", ["General scripting commands", "Built-in functions"], "named-table"),
-    ("user-defined-macros", ["General scripting commands", "User-defined macros"], "table"),
-    ("loops-and-conditionals", ["General scripting commands", "Loops and conditionals"], "table"),
-    ("other-general-commands", ["General scripting commands", "Other general commands"], "table"),
-    ("points", ["Geometry scripting commands", "Points"], "table"),
-    ("curves", ["Geometry scripting commands", "Curves"], "table"),
-    ("surfaces", ["Geometry scripting commands", "Surfaces"], "table"),
-    ("volumes", ["Geometry scripting commands", "Volumes"], "table"),
-    ("extrude", ["Geometry scripting commands", "Extrusions"], "named-table"),
-    ("boolean", ["Geometry scripting commands", "Boolean operations"], "named-table"),
-    ("boolean-list", ["Geometry scripting commands", "Boolean operations"], "production"),
-    ("boolean-explicit", ["Geometry scripting commands", "Boolean operations"], "named-table"),
-    ("transform", ["Geometry scripting commands", "Transformations"], "named-table"),
-    ("other-geometry-commands", ["Geometry scripting commands", "Other geometry commands"], "table"),
-    ("mesh-element-sizes", ["Mesh scripting commands", "Mesh element sizes"], "table"),
-    ("structured-grids", ["Mesh scripting commands", "Structured grids"], "table"),
-    ("layers", ["Mesh scripting commands", "Structured grids"], "production"),
-    ("other-mesh-commands", ["Mesh scripting commands", "Other mesh commands"], "table"),
-    ("post-processing-commands", ["Post-processing scripting commands"], "table"),
-]
-
-
 # The manual uses these XML entities in syntax examples.
 ENTITY_LITERALS = {
     "lbrace": "{",
     "rbrace": "}",
     "dots": "...",
+    "lt": "<",
+    "gt": ">",
+    "amp": "&",
 }
 
 TOKEN_RE = re.compile(
@@ -198,114 +165,94 @@ def simplify_sequence(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 class EBNFParser:
-    """Parse the Manual's compact notation into a small syntax AST."""
+    """Parser for the Gmsh Manual's compact, non-standard EBNF notation.
+
+    The Manual does not use a globally consistent precedence for `|`. Each
+    production therefore supplies the exact pipe occurrences that are inline
+    alternatives. Parenthesized/braced/bracketed groups are parsed recursively.
+    """
 
     CLOSERS = {"(": ")", "{": "}", "[": "]"}  # noqa: RUF012
 
-    def __init__(
-        self,
-        tokens: list[tuple[str, str]],
-        source: str,
-        angle_optional: bool = True,
-        operator_mode: bool = False,
-    ):
-        self.tokens = tokens
+    def __init__(self, tokens, source, angle_optional=True, inline_pipe_occurrences=(), expected_pipe_count=None):
+        self.tokens = list(tokens)
         self.source = source
         self.angle_optional = angle_optional
-        self.operator_mode = operator_mode
         self.pos = 0
+        self.inline_pipe_occurrences = set(inline_pipe_occurrences)
+        pipe_count = sum(token == ("literal", "|") for token in self.tokens)
+        if expected_pipe_count is not None and pipe_count != expected_pipe_count:
+            raise ValueError(
+                f"{self.source}: expected {expected_pipe_count} pipe tokens, "
+                f"found {pipe_count}; review the per-rule pipe configuration"
+            )
+        invalid = self.inline_pipe_occurrences - set(range(pipe_count))
+        if invalid:
+            raise ValueError(
+                f"{self.source}: inline pipe configuration refers to missing "
+                f"occurrences {sorted(invalid)} (found {pipe_count})"
+            )
+        self.pipe_number = 0
+        for i, token in enumerate(self.tokens):
+            if token == ("literal", "|"):
+                kind = "inline_pipe" if self.pipe_number in self.inline_pipe_occurrences else "literal"
+                self.tokens[i] = (kind, "|")
+                self.pipe_number += 1
 
-    def peek(self) -> tuple[str, str] | None:
+    def peek(self):
         return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
-    def take(self) -> tuple[str, str]:
+    def take(self):
         token = self.peek()
         if token is None:
             raise ValueError(f"{self.source}: unexpected end of syntax")
         self.pos += 1
         return token
 
-    def parse(self) -> dict[str, Any]:
-        # A few manual productions end with a typographical trailing "|".
-        if self.tokens and self.tokens[-1] == ("literal", "|"):
-            self.tokens.pop()
-
+    def parse(self):
         expression = self.parse_choice(stop_at=None)
         if self.peek() is not None:
-            raise ValueError(f"{self.source}: unconsumed token {self.peek()!r} at position {self.pos}")
+            raise ValueError(
+                f"{self.source}: unconsumed token {self.peek()!r} at position {self.pos}; "
+                f"remaining={self.tokens[self.pos : self.pos + 12]!r}"
+            )
         return expression
 
-    def parse_choice(self, stop_at: str | None) -> dict[str, Any]:
+    def parse_choice(self, stop_at=None):
         alternatives = [self.parse_sequence(stop_at)]
         while self.peek() == ("literal", "|"):
             self.take()
             alternatives.append(self.parse_sequence(stop_at))
-
         if len(alternatives) == 1:
             return alternatives[0]
-
-        # The manual factors some common suffixes out of keyword choices:
-        #   Point | Curve | Surface | Volume { ... }; ... | Delete ;
-        # The final keyword's suffix applies to the whole keyword choice.
-        def is_label(node: dict[str, Any]) -> bool:
-            if node.get("type") == "literal":
-                return True
-            if node.get("type") == "sequence":
-                parts = node.get("items", [])
-                return (
-                    len(parts) >= 1
-                    and parts[-1].get("type") == "literal"
-                    and all(part.get("type") in {"literal", "optional"} for part in parts)
-                )
-            return False
-
-        for end, candidate in enumerate(alternatives):
-            if (
-                candidate.get("type") != "repeat"
-                or not isinstance(candidate.get("content"), dict)
-                or candidate["content"].get("type") != "sequence"
-            ):
-                continue
-
-            repeated_items = candidate["content"]["items"]
-            if len(repeated_items) < 2 or not is_label(repeated_items[0]):
-                continue
-
-            start = end
-            while start > 0 and is_label(alternatives[start - 1]):
-                start -= 1
-
-            if start == end:
-                continue
-
-            labels = alternatives[start:end] + [repeated_items[0]]
-            common = {
-                "type": "sequence",
-                "items": [
-                    {"type": "choice", "alternatives": labels},
-                    *repeated_items[1:],
-                ],
-            }
-            factored = {"type": "repeat", "content": common}
-            alternatives = alternatives[:start] + [factored] + alternatives[end + 1 :]
-            break
-
         return {"type": "choice", "alternatives": alternatives}
 
-    def parse_atom(self, stop_at: str | None) -> dict[str, Any]:
+    def parse_atom(self, stop_at=None):
         token = self.peek()
         if token is None:
             raise ValueError(f"{self.source}: unexpected end of syntax")
-
         kind, value = token
 
         if value == "<" and self.angle_optional:
             self.take()
-            optional_content = self.parse_choice(stop_at=">")
+            content = self.parse_choice(stop_at=">")
             if self.peek() != ("literal", ">"):
-                raise ValueError(f"{self.source}: optional group opened with '<' but no matching '>'")
+                raise ValueError(f"{self.source}: optional group '<' has no matching '>'")
             self.take()
-            return {"type": "optional", "content": optional_content}
+            # In forms such as `<, string-expression ...>`, the ellipsis
+            # denotes a comma-separated repetition of the item, not an
+            # optional comma followed by a repetition without separators.
+            if (
+                content.get("type") == "sequence"
+                and len(content.get("items", [])) == 2
+                and content["items"][0] == {"type": "literal", "value": ","}
+                and content["items"][1].get("type") == "repeat"
+            ):
+                return {
+                    "type": "repeat",
+                    "content": simplify_sequence([content["items"][0], content["items"][1]["content"]]),
+                }
+            return {"type": "optional", "content": content}
 
         if value in self.CLOSERS:
             self.take()
@@ -333,66 +280,58 @@ class EBNFParser:
         if kind == "reference":
             self.take()
             return {"type": "reference", "name": value}
-
-        if kind == "repeat":
-            raise ValueError(f"{self.source}: repetition marker has no preceding rule")
-
-        if kind == "inline_pipe":
-            raise ValueError(f"{self.source}: unexpected inline choice separator")
-
+        if kind in {"repeat", "inline_pipe"}:
+            raise ValueError(f"{self.source}: unexpected {kind} token {value!r}")
         self.take()
         return {"type": "literal", "value": value}
 
-    def parse_sequence(self, stop_at: str | None) -> dict[str, Any]:
-        items: list[dict[str, Any]] = []
-
+    def parse_sequence(self, stop_at=None):
+        items = []
         while (token := self.peek()) is not None:
-            kind, value = token  # noqa: RUF059
-            if value == "|":
+            kind, value = token
+            if kind == "literal" and value == "|":
                 break
-            if stop_at is not None and value == stop_at:
+            if stop_at is not None and kind == "literal" and value == stop_at:
                 break
 
-            atom = self.parse_atom(stop_at)
-
-            # "string-expression <, ...>" means a comma followed by
-            # another occurrence of the preceding expression.
+            # The shorthand `<, ...>` means a comma followed by another copy
+            # of the preceding item. Handle it explicitly; `...` is not a
+            # standalone atom and must never be allowed to create an empty rule.
             if (
-                atom.get("type") == "optional"
-                and atom.get("content")
-                == {
-                    "type": "repeat",
-                    "content": {"type": "literal", "value": ","},
-                }
+                value == "<"
+                and self.angle_optional
                 and items
+                and self.tokens[self.pos : self.pos + 4]
+                == [("literal", "<"), ("literal", ","), ("repeat", "..."), ("literal", ">")]
             ):
-                atom = {
-                    "type": "repeat",
-                    "content": {
-                        "type": "sequence",
-                        "items": [
-                            {"type": "literal", "value": ","},
-                            items[-1],
-                        ],
-                    },
-                }
+                self.pos += 4
+                items.append(
+                    {"type": "repeat", "content": simplify_sequence([{"type": "literal", "value": ","}, items[-1]])}
+                )
+                continue
 
-            # Postfix ellipsis repeats the immediately preceding optional
-            # group, or the whole command alternative after a semicolon.
-            if self.peek() is not None and self.peek()[0] == "repeat":
+            # Inline alternatives are a local atom-level choice, not a
+            # production-level alternative. Consume only the configured run.
+            atom = self.parse_atom(stop_at)
+            if self.peek() is not None and self.peek()[0] == "inline_pipe":
+                choices = [atom]
+                while self.peek() is not None and self.peek()[0] == "inline_pipe":
+                    self.take()
+                    choices.append(self.parse_atom(stop_at))
+                atom = choices[0] if len(choices) == 1 else {"type": "choice", "alternatives": choices}
+
+            # A postfix ellipsis repeats the immediately preceding item/group.
+            # In `<, item> ...`, the optional wrapper is the repeated unit.
+            if self.peek() == ("repeat", "..."):
                 self.take()
                 if atom.get("type") == "optional":
                     atom = {"type": "repeat", "content": atom["content"]}
-                elif atom == {"type": "literal", "value": ";"}:
+                elif value == ";":
                     items.append(atom)
-                    atom = {
-                        "type": "repeat",
-                        "content": simplify_sequence(items),
-                    }
+                    atom = {"type": "repeat", "content": simplify_sequence(items)}
                     items = []
                 else:
                     atom = {"type": "repeat", "content": atom}
-
             items.append(atom)
 
         if not items:
@@ -408,12 +347,15 @@ def parse_syntax(
     source: str,
     angle_optional: bool = True,
     operator_mode: bool = False,
+    inline_pipe_occurrences=(),
+    expected_pipe_count=None,
 ) -> dict[str, Any]:
     return EBNFParser(
         xml_tokens(node, operator_mode=operator_mode),
         source,
         angle_optional=angle_optional,
-        operator_mode=operator_mode,
+        inline_pipe_occurrences=inline_pipe_occurrences,
+        expected_pipe_count=expected_pipe_count,
     ).parse()
 
 
@@ -446,17 +388,23 @@ def find_production_example(
 def parse_production(
     section: etree._Element,
     name: str,
+    *,
+    layout: str = "single_pre",
+    inline_pipes=(),
+    pipe_count: int | None = None,
+    trailing_pipe: bool = False,
 ) -> dict[str, Any]:
     example = find_production_example(section, name)
     pres = [child for child in example.iter() if tag(child) == "pre"]
+    if layout == "single_pre":
+        if len(pres) != 1:
+            raise ValueError(f"{name}: expected one preformatted block; found {len(pres)}")
+    elif layout == "grouped_pre":
+        if len(pres) != 2:
+            raise ValueError(f"{name}: expected header and grouped body pre blocks; found {len(pres)}")
+    else:
+        raise ValueError(f"{name}: unknown production layout {layout!r}")
 
-    if not pres:
-        raise ValueError(f"{name}: production example has no preformatted block")
-
-    # Most productions keep header and body in one pre block. "layers"
-    # is the exceptional case: its header is in the first pre and its body
-    # is in a following group/pre block. Concatenate all pre blocks, then
-    # remove the leading "name:" header.
     all_tokens: list[tuple[str, str]] = []
     for pre in pres:
         all_tokens.extend(xml_tokens(pre))
@@ -469,7 +417,17 @@ def parse_production(
     if not body_tokens:
         raise ValueError(f"{name}: production body is empty")
 
-    syntax = EBNFParser(body_tokens, name).parse()
+    if trailing_pipe:
+        if body_tokens[-1] != ("literal", "|"):
+            raise ValueError(f"{name}: configured trailing pipe was not found")
+        body_tokens = body_tokens[:-1]
+
+    syntax = EBNFParser(
+        body_tokens,
+        name,
+        inline_pipe_occurrences=inline_pipes,
+        expected_pipe_count=pipe_count,
+    ).parse()
     return {"name": name, "kind": "production", "syntax": syntax}
 
 
@@ -524,24 +482,43 @@ def table_signature(tableterm: etree._Element) -> etree._Element:
     return itemformat if itemformat is not None else tableterm
 
 
-def parse_table(table: etree._Element, name: str) -> dict[str, Any]:
+def parse_table(
+    table: etree._Element,
+    name: str,
+    *,
+    inline_pipes=None,
+    expected_pipe_counts=None,
+) -> dict[str, Any]:
+    inline_pipes = inline_pipes or {}
+    expected_pipe_counts = expected_pipe_counts or {}
     forms = []
 
     for row in table:
         if tag(row) != "tableentry":
             continue
 
+        row_number = len(forms) + 1
         term = next((child for child in row if tag(child) == "tableterm"), None)
         if term is None:
             raise ValueError(f"{name}: tableentry has no tableterm")
 
         signature = table_signature(term)
+        pipe_count = sum(
+            token == ("literal", "|") for token in xml_tokens(signature, operator_mode=name.startswith("operator-"))
+        )
+        if pipe_count and row_number not in expected_pipe_counts:
+            raise ValueError(
+                f"{name} table form {row_number}: found {pipe_count} pipe tokens "
+                "without an explicit per-form pipe policy"
+            )
         forms.append(
             parse_syntax(
                 signature,
                 f"{name} table form {len(forms) + 1}",
                 angle_optional=not name.startswith("operator-"),
                 operator_mode=name.startswith("operator-"),
+                inline_pipe_occurrences=inline_pipes.get(row_number, set()),
+                expected_pipe_count=expected_pipe_counts.get(row_number),
             )
         )
 
@@ -579,31 +556,190 @@ def parse_comments(section: etree._Element) -> dict[str, Any]:
     return {"name": "comment-delimiters", "kind": "lexical_rules", "rules": rules}
 
 
-def extract_entry(
-    chapter: etree._Element,
-    name: str,
-    path: list[str],
-    method: str,
-) -> dict[str, Any]:
-    section = section_at(chapter, path)
+def add_named_table(entries, section, name, *, inline_pipes=None, pipe_counts=None):
+    table = find_definition_table(section, name)
+    entries.append(
+        parse_table(
+            table,
+            name,
+            inline_pipes=inline_pipes,
+            expected_pipe_counts=pipe_counts,
+        )
+    )
 
-    if method == "comments":
-        return parse_comments(section)
 
-    if method == "production":
-        return parse_production(section, name)
-
-    table = find_definition_table(section, name) if method == "named-table" else find_single_table(section, name)
-    return parse_table(table, name)
+def add_section_table(entries, section, name, *, inline_pipes=None, pipe_counts=None):
+    table = find_single_table(section, name)
+    entries.append(
+        parse_table(
+            table,
+            name,
+            inline_pipes=inline_pipes,
+            expected_pipe_counts=pipe_counts,
+        )
+    )
 
 
 def extract_manual(root: etree._Element, source: Path) -> dict[str, Any]:
+    """Extract Chapter 5 in Manual order. Policies are stated beside each rule."""
     chapter = find_chapter(root)
+    entries = []
+
+    # --------------------------------------------------------------
+    # 5.1 General scripting commands / Comments
+    # --------------------------------------------------------------
+    general = section_at(chapter, ["General scripting commands"])
+    entries.append(parse_comments(section_at(general, ["Comments"])))
+
+    # 5.1.2 Floating point expressions
+    floating = section_at(general, ["Floating point expressions"])
+    entries.append(parse_production(floating, "expression", pipe_count=24))
+    entries.append(parse_production(floating, "expression-list", pipe_count=0))
+    entries.append(
+        parse_production(
+            floating,
+            "expression-list-item",
+            inline_pipes={18, 19, 20, 22, 23, 24, 26, 32, 33, 35, 36, 38, 39, 42, 43, 44, 46, 47, 48, 50, 51, 52},
+            pipe_count=53,
+            trailing_pipe=True,
+        )
+    )
+    entries.append(
+        parse_production(
+            floating,
+            "expression-list-or-all",
+            pipe_count=1,
+        )
+    )
+
+    # 5.1.3 String expressions
+    strings = section_at(general, ["String expressions"])
+    entries.append(
+        parse_production(
+            strings,
+            "string-expression",
+            inline_pipes={28, 29, 30},
+            pipe_count=32,
+        )
+    )
+    entries.append(parse_production(strings, "string-expression-list", pipe_count=0))
+
+    # 5.1.4 Color expressions
+    colors = section_at(general, ["Color expressions"])
+    entries.append(parse_production(colors, "color-expression", pipe_count=3))
+
+    # 5.1.5 Operators: operator spellings are table signatures, not productions.
+    operators = section_at(general, ["Operators"])
+    add_named_table(entries, operators, "operator-unary-left")
+    add_named_table(entries, operators, "operator-unary-right")
+    add_named_table(entries, operators, "operator-binary")
+    add_named_table(entries, operators, "operator-ternary-left")
+    add_named_table(entries, operators, "operator-ternary-right")
+
+    # 5.1.6 Built-in functions
+    functions = section_at(general, ["Built-in functions"])
+    add_named_table(entries, functions, "built-in-function")
+
+    # 5.1.7--5.1.9 General command tables
+    macros = section_at(general, ["User-defined macros"])
+    add_section_table(entries, macros, "user-defined-macros", inline_pipes={1: {0}, 3: {0}}, pipe_counts={1: 1, 3: 1})
+    loops = section_at(general, ["Loops and conditionals"])
+    add_section_table(entries, loops, "loops-and-conditionals")
+    other_general = section_at(general, ["Other general commands"])
+    add_section_table(
+        entries,
+        other_general,
+        "other-general-commands",
+        inline_pipes={18: {0}, 19: {0}, 36: {0}},
+        pipe_counts={18: 1, 19: 1, 36: 1},
+    )
+
+    # --------------------------------------------------------------
+    # 5.2 Geometry scripting commands
+    # --------------------------------------------------------------
+    geometry = section_at(chapter, ["Geometry scripting commands"])
+    points = section_at(geometry, ["Points"])
+    add_section_table(entries, points, "points", pipe_counts={2: 2})
+    curves = section_at(geometry, ["Curves"])
+    add_section_table(entries, curves, "curves", inline_pipes={7: {0}}, pipe_counts={7: 1, 10: 2})
+    surfaces = section_at(geometry, ["Surfaces"])
+    add_section_table(entries, surfaces, "surfaces", pipe_counts={8: 2})
+    volumes = section_at(geometry, ["Volumes"])
+    add_section_table(entries, volumes, "volumes", pipe_counts={11: 2})
+    extrusions = section_at(geometry, ["Extrusions"])
+    add_named_table(entries, extrusions, "extrude")
+    booleans = section_at(geometry, ["Boolean operations"])
+    add_named_table(entries, booleans, "boolean")
+    entries.append(
+        parse_production(
+            booleans,
+            "boolean-list",
+            inline_pipes={0, 1},
+            pipe_count=3,
+        )
+    )
+    add_named_table(entries, booleans, "boolean-explicit")
+    transformations = section_at(geometry, ["Transformations"])
+    add_named_table(entries, transformations, "transform")
+    other_geometry = section_at(geometry, ["Other geometry commands"])
+    add_section_table(
+        entries,
+        other_geometry,
+        "other-geometry-commands",
+        inline_pipes={3: {0, 1, 2}, 4: {0, 1, 2}, 5: {0, 1, 2}, 6: {0, 1, 2}, 8: {0, 1, 2}, 10: {0}},
+        pipe_counts={3: 3, 4: 3, 5: 3, 6: 3, 8: 3, 10: 1},
+    )
+
+    # --------------------------------------------------------------
+    # 5.3 Mesh scripting commands
+    # --------------------------------------------------------------
+    mesh = section_at(chapter, ["Mesh scripting commands"])
+    mesh_sizes = section_at(mesh, ["Mesh element sizes"])
+    add_section_table(entries, mesh_sizes, "mesh-element-sizes", inline_pipes={3: {0, 1}}, pipe_counts={3: 2})
+    structured = section_at(mesh, ["Structured grids"])
+    add_section_table(
+        entries, structured, "structured-grids", inline_pipes={8: {0, 1, 2, 3, 4}}, pipe_counts={8: 5, 9: 4}
+    )
+    entries.append(
+        parse_production(
+            structured,
+            "layers",
+            layout="grouped_pre",
+            pipe_count=2,
+        )
+    )
+    other_mesh = section_at(mesh, ["Other mesh commands"])
+    add_section_table(
+        entries,
+        other_mesh,
+        "other-mesh-commands",
+        inline_pipes={
+            7: {0, 1},
+            12: {0},
+            13: {0, 1},
+            16: {0, 1},
+            17: {0},
+            20: {0, 1, 2},
+            26: {0, 1, 2},
+            30: {0},
+            31: {0},
+        },
+        pipe_counts={7: 2, 12: 1, 13: 2, 16: 2, 17: 1, 20: 3, 26: 3, 30: 1, 31: 1},
+    )
+
+    # --------------------------------------------------------------
+    # 5.4 Post-processing scripting commands
+    # --------------------------------------------------------------
+    post = section_at(chapter, ["Post-processing scripting commands"])
+    add_section_table(
+        entries, post, "post-processing-commands", inline_pipes={14: {0}}, pipe_counts={5: 1, 7: 1, 14: 1}
+    )
+
     return {
         "schema_version": 2,
         "source": source.name,
         "chapter": CHAPTER_TITLE,
-        "entries": [extract_entry(chapter, name, section_path, method) for name, section_path, method in SPECS],
+        "entries": entries,
     }
 
 
@@ -626,7 +762,7 @@ def write_output(data: dict[str, Any], output: Path) -> None:
         raise ValueError("Output extension must be .js or .json")
 
 
-def main() -> None:
+def main() -> int:
     cli = argparse.ArgumentParser(description="Extract Gmsh grammar definitions from Texinfo XML.")
     cli.add_argument("--xml", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
@@ -641,7 +777,8 @@ def main() -> None:
         count = len(entry.get("forms", []))
         suffix = f", {count} forms" if count else ""
         print(f"  {entry['name']}: {entry['kind']}{suffix}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

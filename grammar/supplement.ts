@@ -1,11 +1,11 @@
+/// <reference types="tree-sitter-cli/dsl" />
+
 function entity_list($: any, dimensions: string[]): any {
     return repeat1(seq(optional("Physical"), choice(...dimensions), "{", $.expression_list_or_all, "}", ";"));
 }
 
 
-export function append_supplement_rules(
-    rules: Record<string, any>,
-): Record<string, any> {
+export function append_supplement_rules(rules: Record<string, any>): Record<string, any> {
     const command_rule_names = [
         "user_defined_macros",
         "loops_and_conditionals",
@@ -40,15 +40,9 @@ export function append_supplement_rules(
 
         string: (_: any) => token(/[a-zA-Z_][a-zA-Z0-9_]*/),
 
-        number_option: (_: any) => token(/[a-zA-Z_][a-zA-Z0-9_]*/),
-
-        string_option: (_: any) => token(/[a-zA-Z_][a-zA-Z0-9_]*/),
-
-        color_option: (_: any) => token(/[a-zA-Z_][a-zA-Z0-9_]*/),
-
         expression_char: (_: any) => token(/[^\]]+/),
 
-        onelab_options: ($: any) => seq("{", repeat(choice($.string, $.expression, ",", ";", "=",)), "}"),
+        onelab_options: ($: any) => seq("{", repeat(choice($.string, $.expression, ",", ";", "=")), "}"),
     };
 
     // Supplements must not silently overwrite extracted rules.

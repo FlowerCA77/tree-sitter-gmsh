@@ -1,3 +1,5 @@
+/// <reference types="tree-sitter-cli/dsl" />
+
 function to_rule($: any, node: any): any {
     switch (node.type) {
         case "literal":

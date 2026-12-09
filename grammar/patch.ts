@@ -1,26 +1,53 @@
-export function patch_rules(rules: Record<string, any>): Record<string, any> {
-    /**
-     * Patch: expr alias
-     *
-     * Reason:
-     * The Gmsh Manual uses `expr` in the syntax of
-     * boundary-layer extrusion (Using Index[expr] and
-     * Using View[expr]), but does not define an independent
-     * `expr` production.
-     *
-     * Interpretation:
-     * Treat `expr` as an informal abbreviation of
-     * the existing `expression` production.
-     *
-     * Source:
-     * Gmsh Manual, Structured grids / Extrude boundary layer.
-     *
-     * Change:
-     * Add the missing `expr` rule as an alias of `expression`.
-     */
-    if ("expr" in rules) {
-        throw new Error("Patch conflict: rule 'expr' already exists");
-    }
+/// <reference types="tree-sitter-cli/dsl" />
 
-    return { ...rules, expr: ($: any) => $.expression };
+const patches = [
+    {
+        id: "expr-alias",
+        enabled: true,
+        title: "Add expr alias",
+        description: "Add expr as an alias of expression.",
+        reason: "The Manual uses expr in the boundary-layer extrusion syntax, but does not define an independent expr production.",
+        source: "Gmsh Manual / Structured grids / Extrude boundary layer",
+        apply: (rules: any) => {
+            if ("expr" in rules) {
+                throw new Error("Patch conflict: rule 'expr' already exists");
+            }
+            return { ...rules, expr: ($: any) => $.expression };
+        },
+    },
+    {
+        id: "boolean-list-non-empty",
+        enabled: true,
+        title: "Require at least one entity declaration",
+        description: "Replace the zero-or-more repetition in boolean_list with a one-or-more repetition.",
+        reason: "The Manual's ellipsis denotes repetition of the preceding entity declaration, which already occurs once in the syntax.",
+        source: "Gmsh Manual / Boolean operations / boolean-list",
+        apply: (rules: any) => ({
+            ...rules,
+            boolean_list: ($: any) => choice(
+                repeat1(seq(optional("Physical"), choice("Curve", "Surface", "Volume"), "{", $.expression_list_or_all, "}", ";")),
+                seq("Delete", ";"),
+            ),
+        }),
+    },
+    {
+        id: "layers-non-empty",
+        enabled: true,
+        title: "Require at least one Recombine clause",
+        description: "Replace the zero-or-more repetition with one-or-more repetition.",
+        reason: "The Manual explicitly presents one Recombine clause before the ellipsis.",
+        source: "Gmsh Manual / Mesh scripting commands / Structured grids",
+        apply: (rules: any) => ({
+            ...rules,
+            layers: ($: any) => choice(
+                seq("Layers", "{", $.expression, "}"),
+                seq("Layers", "{", "{", $.expression_list, "}", ",", "{", $.expression_list, "}", "}"),
+                repeat1(seq("Recombine", optional($.expression), ";")),
+            ),
+        }),
+    }
+];
+
+export function patch_rules(rules: Record<string, any>): Record<string, any> {
+    return patches.reduce((current, patch) => patch.enabled ? patch.apply(current) : current, rules);
 }
