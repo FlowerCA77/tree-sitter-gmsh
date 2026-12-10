@@ -31,7 +31,10 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
     }
 
     const supplements: Record<string, any> = {
-        source_file: ($: any) => repeat(choice(...command_rule_names.map((name) => $[name]))),
+        source_file: ($: any) => repeat($.source_file_command),
+        source_file_command: ($: any) => $.base_source_file_command,
+        base_source_file_command: ($: any) => choice(...command_rule_names.map((name) => $[name])),
+
         expression_char: ($: any) => $.string_expression,
         extrude_list: ($: any) => entity_list($, ["Point", "Curve", "Surface"]),
         transform_list: ($: any) => choice(

@@ -5,74 +5,99 @@
     "source_file": {
       "type": "REPEAT",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "user_defined_macros"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "loops_and_conditionals"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "other_general_commands"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "points"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "curves"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "surfaces"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "volumes"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "extrude"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "boolean"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "boolean_explicit"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "transform"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "other_geometry_commands"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "mesh_element_sizes"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "structured_grids"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "other_mesh_commands"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "post_processing_commands"
-          }
-        ]
+        "type": "SYMBOL",
+        "name": "source_file_command"
       }
+    },
+    "source_file_command": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "base_source_file_command"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number_option"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string_option"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "color_option"
+        }
+      ]
+    },
+    "base_source_file_command": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "user_defined_macros"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "loops_and_conditionals"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "other_general_commands"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "points"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "curves"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "surfaces"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "volumes"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "extrude"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean_explicit"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "transform"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "other_geometry_commands"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "mesh_element_sizes"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "structured_grids"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "other_mesh_commands"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "post_processing_commands"
+        }
+      ]
     },
     "expression_char": {
       "type": "SYMBOL",

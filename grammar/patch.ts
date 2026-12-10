@@ -56,10 +56,12 @@ const patches = [
         apply: (rules: any) => ({
             ...rules,
             string_reserved: ($: any) => choice($.string, "Min", "Max", "Step", "Box", "Cylinder"),
+
             string__index: ($: any) => seq(
                 choice($.string, seq("StringToName", "[", $.string_expression, "]")),
                 repeat(seq("~", "{", $.expression, "}"))
             ),
+
             string_option: ($: any) => seq(
                 $.string__index,
                 optional(seq("[", $.expression, "]")),
@@ -69,6 +71,7 @@ const patches = [
                 $.string_expression,
                 ";",
             ),
+
             number_option: ($: any) => seq(
                 $.string__index,
                 optional(seq("[", $.expression, "]")),
@@ -77,6 +80,7 @@ const patches = [
                 choice(seq(choice("=", "+=", "-=", "*=", "/="), $.expression), "++", "--"),
                 ";",
             ),
+
             color_option: ($: any) => seq(
                 $.string__index,
                 optional(seq("[", $.expression, "]")),
@@ -88,6 +92,8 @@ const patches = [
                 $.color_expression,
                 ";",
             ),
+
+            source_file_command: ($: any) => choice($.base_source_file_command, $.number_option, $.string_option, $.color_option),
         }),
     }
 ];
