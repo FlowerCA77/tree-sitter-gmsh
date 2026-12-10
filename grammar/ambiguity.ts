@@ -12,6 +12,6 @@ export function apply_precedence(rules: any): any {
 
 export function conflicts($: any): any[] {
     return [
-        // [$.rule_a, $.rule_b],
+        /* AUTO_CONFLICTS */
     ];
 }

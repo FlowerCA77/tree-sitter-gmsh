@@ -3,7 +3,7 @@
 const patches = [
     {
         id: "expr-alias",
-        enabled: false,
+        enabled: true,
         title: "Add expr alias",
         description: "Add expr as an alias of expression.",
         reason: "The Manual uses expr in the boundary-layer extrusion syntax, but does not define an independent expr production.",
@@ -17,7 +17,7 @@ const patches = [
     },
     {
         id: "boolean-list-non-empty",
-        enabled: false,
+        enabled: true,
         title: "Require at least one entity declaration",
         description: "Replace the zero-or-more repetition in boolean_list with a one-or-more repetition.",
         reason: "The Manual's ellipsis denotes repetition of the preceding entity declaration, which already occurs once in the syntax.",
@@ -32,7 +32,7 @@ const patches = [
     },
     {
         id: "layers-non-empty",
-        enabled: false,
+        enabled: true,
         title: "Require at least one Recombine clause",
         description: "Replace the zero-or-more repetition with one-or-more repetition.",
         reason: "The Manual explicitly presents one Recombine clause before the ellipsis.",
@@ -43,6 +43,41 @@ const patches = [
                 seq("Layers", "{", $.expression, "}"),
                 seq("Layers", "{", "{", $.expression_list, "}", ",", "{", $.expression_list, "}", "}"),
                 repeat1(seq("Recombine", optional($.expression), ";")),
+            ),
+        }),
+    },
+    {
+        id: "option-expression",
+        enabled: true,
+        title: "...",
+        description: "...",
+        reason: "...",
+        source: "...",
+        apply: (rules: any) => ({
+            ...rules,
+            number_option: ($: any) => seq(
+                choice(
+                    $.string,
+                    seq($.string, "~", "{", $.expression, "}"),
+                    seq("StringToName", "(", $.string_expression, ")"),
+                ),
+                ".", repeat1($.string), $.expression
+            ),
+            string_option: ($: any) => seq(
+                choice(
+                    $.string,
+                    seq($.string, "~", "{", $.expression, "}"),
+                    seq("StringToName", "(", $.string_expression, ")"),
+                ),
+                ".", repeat1($.string), $.string_expression
+            ),
+            color_option: ($: any) => seq(
+                choice(
+                    $.string,
+                    seq($.string, "~", "{", $.expression, "}"),
+                    seq("StringToName", "(", $.string_expression, ")"),
+                ),
+                ".", "Color", ".", repeat1($.string), $.color_expression
             ),
         }),
     }

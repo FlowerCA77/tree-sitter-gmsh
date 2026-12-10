@@ -25,31 +25,31 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
         "post_processing_commands",
     ];
 
+    const missing_commands = command_rule_names.filter(name => !(name in rules));
+    if (missing_commands.length > 0) {
+        throw new Error("Undefined source-file command rules:\n" + missing_commands.map((name) => `  - ${name}`).join("\n"));
+    }
+
     const supplements: Record<string, any> = {
         source_file: ($: any) => repeat(choice(...command_rule_names.map((name) => $[name]))),
-
+        expression_char: ($: any) => $.string_expression,
         extrude_list: ($: any) => entity_list($, ["Point", "Curve", "Surface"]),
-
         transform_list: ($: any) => choice(
             entity_list($, ["Point", "Curve", "Surface", "Volume"]),
             seq("Duplicata", "{", entity_list($, ["Point", "Curve", "Surface", "Volume"]), "}"),
             $.transform,
         ),
-
-        real: (_: any) => token(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/),
-
+        real: (_: any) => token(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/),
         string: (_: any) => token(/[a-zA-Z_][a-zA-Z0-9_]*/),
-
-        expression_char: (_: any) => token(/[^\]]+/),
-
-        onelab_options: ($: any) => seq("{", repeat(choice($.string, $.expression, ",", ";", "=")), "}"),
+        // expression_char: (_: any) => token(/[^\]]+/),
+        onelab_options: ($: any) => seq($.onelab_option, repeat(seq(",", $.onelab_option))),
+        onelab_option: ($: any) => seq($.string, choice($.expression, $.string_expression)),
     };
 
     // Supplements must not silently overwrite extracted rules.
-    const collisions = Object.keys(supplements).filter((name) => name in rules);
-
+    const collisions = Object.keys(supplements).filter(name => name in rules);
     if (collisions.length > 0) {
-        throw new Error(`Supplement rules already exist:\n` + collisions.map((name) => `  - ${name}`).join("\n"));
+        throw new Error(`Supplement rules already exist:\n` + collisions.map(name => `  - ${name}`).join("\n"));
     }
 
     return { ...supplements, ...rules };

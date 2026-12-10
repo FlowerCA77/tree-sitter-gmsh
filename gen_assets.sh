@@ -8,6 +8,6 @@ makeinfo --xml \
     ./gmsh/doc/texinfo/gmsh.texi
 
 uv run --no-project --with lxml \
-    python ./parse_manual/main.py \
+    python ./scripts/parse_manual/main.py \
     --xml ./assets/gmsh.xml \
     --output ./assets/manual-source.json

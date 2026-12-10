@@ -118,7 +118,7 @@ export function collect_manual_references(entries: any[]): Set<string> {
 export function find_undefined_references(references: Set<string>, rules: Record<string, any>): Set<string> {
     const defined = new Set(Object.keys(rules));
 
-    return new Set([...references].filter((name) => !defined.has(name)));
+    return new Set([...references].filter(name => !defined.has(name)));
 }
 
 
