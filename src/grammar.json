@@ -12199,7 +12199,36 @@
       "type": "SYMBOL",
       "name": "expression"
     },
-    "number_option": {
+    "string_reserved": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "STRING",
+          "value": "Min"
+        },
+        {
+          "type": "STRING",
+          "value": "Max"
+        },
+        {
+          "type": "STRING",
+          "value": "Step"
+        },
+        {
+          "type": "STRING",
+          "value": "Box"
+        },
+        {
+          "type": "STRING",
+          "value": "Cylinder"
+        }
+      ]
+    },
+    "string__index": {
       "type": "SEQ",
       "members": [
         {
@@ -12213,37 +12242,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "string"
-                },
-                {
-                  "type": "STRING",
-                  "value": "~"
-                },
-                {
-                  "type": "STRING",
-                  "value": "{"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "expression"
-                },
-                {
-                  "type": "STRING",
-                  "value": "}"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
                   "type": "STRING",
                   "value": "StringToName"
                 },
                 {
                   "type": "STRING",
-                  "value": "("
+                  "value": "["
                 },
                 {
                   "type": "SYMBOL",
@@ -12251,26 +12255,35 @@
                 },
                 {
                   "type": "STRING",
-                  "value": ")"
+                  "value": "]"
                 }
               ]
             }
           ]
         },
         {
-          "type": "STRING",
-          "value": "."
-        },
-        {
-          "type": "REPEAT1",
+          "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "string"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "~"
+              },
+              {
+                "type": "STRING",
+                "value": "{"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "expression"
+              },
+              {
+                "type": "STRING",
+                "value": "}"
+              }
+            ]
           }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expression"
         }
       ]
     },
@@ -12278,26 +12291,18 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "string__index"
+        },
+        {
           "type": "CHOICE",
           "members": [
-            {
-              "type": "SYMBOL",
-              "name": "string"
-            },
             {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "string"
-                },
-                {
                   "type": "STRING",
-                  "value": "~"
-                },
-                {
-                  "type": "STRING",
-                  "value": "{"
+                  "value": "["
                 },
                 {
                   "type": "SYMBOL",
@@ -12305,30 +12310,12 @@
                 },
                 {
                   "type": "STRING",
-                  "value": "}"
+                  "value": "]"
                 }
               ]
             },
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "StringToName"
-                },
-                {
-                  "type": "STRING",
-                  "value": "("
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "string_expression"
-                },
-                {
-                  "type": "STRING",
-                  "value": ")"
-                }
-              ]
+              "type": "BLANK"
             }
           ]
         },
@@ -12337,42 +12324,39 @@
           "value": "."
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "SYMBOL",
-            "name": "string"
-          }
+          "type": "SYMBOL",
+          "name": "string_reserved"
+        },
+        {
+          "type": "STRING",
+          "value": "="
         },
         {
           "type": "SYMBOL",
           "name": "string_expression"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     },
-    "color_option": {
+    "number_option": {
       "type": "SEQ",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "string__index"
+        },
         {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "string"
-            },
-            {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "string"
-                },
-                {
                   "type": "STRING",
-                  "value": "~"
-                },
-                {
-                  "type": "STRING",
-                  "value": "{"
+                  "value": "["
                 },
                 {
                   "type": "SYMBOL",
@@ -12380,30 +12364,105 @@
                 },
                 {
                   "type": "STRING",
-                  "value": "}"
+                  "value": "]"
                 }
               ]
             },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string_reserved"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "+="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "-="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "*="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "/="
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": "++"
+            },
+            {
+              "type": "STRING",
+              "value": "--"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "color_option": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "string__index"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
             {
               "type": "SEQ",
               "members": [
                 {
                   "type": "STRING",
-                  "value": "StringToName"
-                },
-                {
-                  "type": "STRING",
-                  "value": "("
+                  "value": "["
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "string_expression"
+                  "name": "expression"
                 },
                 {
                   "type": "STRING",
-                  "value": ")"
+                  "value": "]"
                 }
               ]
+            },
+            {
+              "type": "BLANK"
             }
           ]
         },
@@ -12420,15 +12479,20 @@
           "value": "."
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "SYMBOL",
-            "name": "string"
-          }
+          "type": "SYMBOL",
+          "name": "string_reserved"
+        },
+        {
+          "type": "STRING",
+          "value": "="
         },
         {
           "type": "SYMBOL",
           "name": "color_expression"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     }
@@ -12443,7 +12507,77 @@
       "name": "comment"
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    [
+      "other_general_commands",
+      "string__index"
+    ],
+    [
+      "string_expression",
+      "user_defined_macros"
+    ],
+    [
+      "expression",
+      "string__index"
+    ],
+    [
+      "string_expression",
+      "string__index"
+    ],
+    [
+      "expression",
+      "expression_list_item",
+      "string__index"
+    ],
+    [
+      "expression",
+      "string_expression"
+    ],
+    [
+      "expression",
+      "string_expression",
+      "string__index"
+    ],
+    [
+      "expression"
+    ],
+    [
+      "expression",
+      "expression_list_item"
+    ],
+    [
+      "expression_list_or_all",
+      "expression_list_item"
+    ],
+    [
+      "expression_list_item"
+    ],
+    [
+      "expression_list_or_all",
+      "structured_grids"
+    ],
+    [
+      "expression",
+      "expression_list_item",
+      "string_expression",
+      "string__index"
+    ],
+    [
+      "expression_list_item",
+      "other_geometry_commands"
+    ],
+    [
+      "expression_list_item",
+      "mesh_element_sizes"
+    ],
+    [
+      "expression_list_item",
+      "string_expression"
+    ],
+    [
+      "expression_list"
+    ]
+  ],
   "precedences": [],
   "externals": [],
   "inline": [],

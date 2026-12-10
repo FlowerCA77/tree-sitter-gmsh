@@ -55,29 +55,38 @@ const patches = [
         source: "...",
         apply: (rules: any) => ({
             ...rules,
-            number_option: ($: any) => seq(
-                choice(
-                    $.string,
-                    seq($.string, "~", "{", $.expression, "}"),
-                    seq("StringToName", "(", $.string_expression, ")"),
-                ),
-                ".", repeat1($.string), $.expression
+            string_reserved: ($: any) => choice($.string, "Min", "Max", "Step", "Box", "Cylinder"),
+            string__index: ($: any) => seq(
+                choice($.string, seq("StringToName", "[", $.string_expression, "]")),
+                repeat(seq("~", "{", $.expression, "}"))
             ),
             string_option: ($: any) => seq(
-                choice(
-                    $.string,
-                    seq($.string, "~", "{", $.expression, "}"),
-                    seq("StringToName", "(", $.string_expression, ")"),
-                ),
-                ".", repeat1($.string), $.string_expression
+                $.string__index,
+                optional(seq("[", $.expression, "]")),
+                ".",
+                $.string_reserved,
+                "=",
+                $.string_expression,
+                ";",
+            ),
+            number_option: ($: any) => seq(
+                $.string__index,
+                optional(seq("[", $.expression, "]")),
+                ".",
+                $.string_reserved,
+                choice(seq(choice("=", "+=", "-=", "*=", "/="), $.expression), "++", "--"),
+                ";",
             ),
             color_option: ($: any) => seq(
-                choice(
-                    $.string,
-                    seq($.string, "~", "{", $.expression, "}"),
-                    seq("StringToName", "(", $.string_expression, ")"),
-                ),
-                ".", "Color", ".", repeat1($.string), $.color_expression
+                $.string__index,
+                optional(seq("[", $.expression, "]")),
+                ".",
+                "Color",
+                ".",
+                $.string_reserved,
+                "=",
+                $.color_expression,
+                ";",
             ),
         }),
     }

@@ -166,8 +166,15 @@ def main():
 
         print("\nSuggested declarations:")
         for conflict in conflicts:
-            names = ", ".join(f"$.{name}" for name in conflict)
-            print(f"[{names}],")
+            visited = set()
+            unique = []
+
+            for name in conflict:
+                if name not in visited:
+                    visited.add(name)
+                    unique.append(f"$.{name}")
+
+            print(f"[{', '.join(unique)}],")
 
 
 if __name__ == "__main__":

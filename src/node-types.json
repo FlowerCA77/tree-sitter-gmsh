@@ -89,7 +89,29 @@
   {
     "type": "color_option",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "color_expression",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string__index",
+          "named": true
+        },
+        {
+          "type": "string_reserved",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "curves",
@@ -185,6 +207,21 @@
           "type": "string",
           "named": true
         },
+        {
+          "type": "string_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "expression_char",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
         {
           "type": "string_expression",
           "named": true
@@ -375,15 +412,33 @@
   {
     "type": "number_option",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string__index",
+          "named": true
+        },
+        {
+          "type": "string_reserved",
+          "named": true
+        }
+      ]
+    }
   },
   {
-    "type": "onelab_options",
+    "type": "onelab_option",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "expression",
@@ -391,6 +446,25 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "string_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "onelab_options",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "onelab_option",
           "named": true
         }
       ]
@@ -657,9 +731,27 @@
     }
   },
   {
-    "type": "string",
+    "type": "string__index",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "string_expression",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "string_expression",
@@ -714,7 +806,44 @@
   {
     "type": "string_option",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string__index",
+          "named": true
+        },
+        {
+          "type": "string_expression",
+          "named": true
+        },
+        {
+          "type": "string_reserved",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "string_reserved",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "structured_grids",
@@ -907,6 +1036,10 @@
     "named": false
   },
   {
+    "type": "++",
+    "named": false
+  },
+  {
     "type": "+=",
     "named": false
   },
@@ -916,6 +1049,10 @@
   },
   {
     "type": "-",
+    "named": false
+  },
+  {
+    "type": "--",
     "named": false
   },
   {
@@ -964,6 +1101,10 @@
   },
   {
     "type": ">=",
+    "named": false
+  },
+  {
+    "type": ">>",
     "named": false
   },
   {
@@ -1940,11 +2081,11 @@
     "extra": true
   },
   {
-    "type": "expression_char",
+    "type": "real",
     "named": true
   },
   {
-    "type": "real",
+    "type": "string",
     "named": true
   },
   {
