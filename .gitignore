@@ -50,3 +50,4 @@ zig-out/
 
 # Temporary dirs
 /assets/
+/parse_logs/
