@@ -47,6 +47,8 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
         // expression_char: (_: any) => token(/[^\]]+/),
         onelab_options: ($: any) => seq($.onelab_option, repeat(seq(",", $.onelab_option))),
         onelab_option: ($: any) => seq($.string, choice($.expression, $.string_expression)),
+        _curve_keyword: (_: any) => token(choice("Curve", "Line")),
+        string_literal: (_: any) => token(choice(seq('"', /[^"]*/, '"'), seq("'", /[^']*/, "'"))),
     };
 
     // Supplements must not silently overwrite extracted rules.

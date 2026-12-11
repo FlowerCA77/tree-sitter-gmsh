@@ -95,7 +95,16 @@ const patches = [
 
             source_file_command: ($: any) => choice($.base_source_file_command, $.number_option, $.string_option, $.color_option),
         }),
-    }
+    },
+    {
+        id: "curve-keyword-alias",
+        enabled: true,
+        title: "Unify Line and Curve keywords",
+        description: "...",
+        reason: "Gmsh lexer maps Line to the same token as Curve; the Manual extraction preserves both spellings as separate terminals.",
+        source: "Gmsh Source Code / gmsh / src / parser / Gmsh.l",
+        apply: (rules: any) => { ... },
+    },
 ];
 
 export function patch_rules(rules: Record<string, any>): Record<string, any> {
