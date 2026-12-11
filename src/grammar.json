@@ -357,6 +357,64 @@
         }
       ]
     },
+    "_curve_keyword": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "Curve"
+          },
+          {
+            "type": "STRING",
+            "value": "Line"
+          }
+        ]
+      }
+    },
+    "string_literal": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "\""
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^\"]*"
+              },
+              {
+                "type": "STRING",
+                "value": "\""
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "'"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^']*"
+              },
+              {
+                "type": "STRING",
+                "value": "'"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "comment": {
       "type": "TOKEN",
       "content": {
@@ -1351,8 +1409,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1401,8 +1459,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1443,8 +1501,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1568,8 +1626,8 @@
               "value": "Curvature"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -1661,8 +1719,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1699,8 +1757,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1737,8 +1795,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1800,8 +1858,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1842,8 +1900,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1892,8 +1950,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -2550,8 +2608,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -5656,8 +5714,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
-              "value": "Line"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -6036,8 +6094,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -6126,8 +6184,8 @@
               "value": "Physical"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -8470,8 +8528,8 @@
               "value": "Intersect"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -8511,8 +8569,8 @@
               "value": "Split"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -8623,8 +8681,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "_curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8701,8 +8759,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "_curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8754,8 +8812,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -8829,8 +8887,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "_curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8936,8 +8994,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "_curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -9814,8 +9872,8 @@
               "value": "Transfinite"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -10405,8 +10463,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10507,8 +10565,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 }
               ]
             },
@@ -10561,8 +10619,8 @@
                   "value": "Point"
                 },
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10616,8 +10674,8 @@
               "value": "Periodic"
             },
             {
-              "type": "STRING",
-              "value": "Curve"
+              "type": "SYMBOL",
+              "name": "_curve_keyword"
             },
             {
               "type": "STRING",
@@ -10717,8 +10775,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10796,8 +10854,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10988,8 +11046,8 @@
                                 "value": "Point"
                               },
                               {
-                                "type": "STRING",
-                                "value": "Curve"
+                                "type": "SYMBOL",
+                                "name": "_curve_keyword"
                               },
                               {
                                 "type": "STRING",
@@ -11203,8 +11261,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "_curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -11376,8 +11434,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -11414,8 +11472,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "Curve"
+                  "type": "SYMBOL",
+                  "name": "_curve_keyword"
                 },
                 {
                   "type": "STRING",
