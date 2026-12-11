@@ -25,7 +25,7 @@ const patches = [
         apply: (rules: any) => ({
             ...rules,
             boolean_list: ($: any) => choice(
-                repeat1(seq(optional("Physical"), choice("Curve", "Surface", "Volume"), "{", $.expression_list_or_all, "}", ";")),
+                repeat1(seq(optional("Physical"), choice($.curve_keyword, "Surface", "Volume"), "{", $.expression_list_or_all, "}", ";")),
                 seq("Delete", ";"),
             ),
         }),

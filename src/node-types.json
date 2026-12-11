@@ -117,6 +117,10 @@
       "required": false,
       "types": [
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expression_list_or_all",
           "named": true
         }
@@ -189,6 +193,11 @@
     }
   },
   {
+    "type": "curve_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "curves",
     "named": true,
     "fields": {},
@@ -196,6 +205,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "curve_keyword",
+          "named": true
+        },
         {
           "type": "expression",
           "named": true
@@ -332,6 +345,10 @@
           "named": true
         },
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -412,6 +429,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "curve_keyword",
+          "named": true
+        },
         {
           "type": "expression_list_or_all",
           "named": true
@@ -630,6 +651,10 @@
       "required": false,
       "types": [
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -654,6 +679,10 @@
       "types": [
         {
           "type": "color_expression",
+          "named": true
+        },
+        {
+          "type": "curve_keyword",
           "named": true
         },
         {
@@ -804,6 +833,10 @@
       "required": false,
       "types": [
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -821,6 +854,10 @@
         },
         {
           "type": "string_expression",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         },
         {
@@ -896,6 +933,10 @@
       "required": true,
       "types": [
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expr",
           "named": true
         },
@@ -958,6 +999,10 @@
       "required": true,
       "types": [
         {
+          "type": "curve_keyword",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -980,6 +1025,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "curve_keyword",
+          "named": true
+        },
         {
           "type": "expression_list_or_all",
           "named": true
@@ -1590,6 +1639,10 @@
     "named": false
   },
   {
+    "type": "Line",
+    "named": false
+  },
+  {
     "type": "List",
     "named": false
   },
@@ -2124,6 +2177,10 @@
   },
   {
     "type": "string",
+    "named": true
+  },
+  {
+    "type": "string_literal",
     "named": true
   },
   {

@@ -2,11 +2,31 @@
 
 import type { ManualDocument, ManualNode } from "./types/manual.ts";
 
+function is_string_literal(node: ManualNode): boolean {
+    return (
+        node.type === "sequence" &&
+        node.items.length === 3 &&
+        node.items[0].type === "literal" &&
+        node.items[0].value === '"' &&
+        node.items[1].type === "reference" &&
+        node.items[1].name === "string" &&
+        node.items[2].type === "literal" &&
+        node.items[2].value === '"'
+    );
+}
+
 function normalize_node(node: ManualNode): ManualNode {
+    if (is_string_literal(node)) {
+        return {
+            type: "reference",
+            name: "string_literal",
+        };
+    }
+
     switch (node.type) {
         case "literal":
             if (node.value === "Line" || node.value === "Curve") {
-                return { type: "reference", name: "_curve_keyword" };
+                return { type: "reference", name: "curve_keyword" };
             }
             return node;
 

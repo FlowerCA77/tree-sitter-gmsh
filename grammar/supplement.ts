@@ -1,6 +1,6 @@
 /// <reference types="tree-sitter-cli/dsl" />
 
-function entity_list($: any, dimensions: string[]): any {
+function entity_list($: any, dimensions: any[]): any {
     return repeat1(seq(optional("Physical"), choice(...dimensions), "{", $.expression_list_or_all, "}", ";"));
 }
 
@@ -36,10 +36,10 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
         base_source_file_command: ($: any) => choice(...command_rule_names.map((name) => $[name])),
 
         expression_char: ($: any) => $.string_expression,
-        extrude_list: ($: any) => entity_list($, ["Point", "Curve", "Surface"]),
+        extrude_list: ($: any) => entity_list($, ["Point", $.curve_keyword, "Surface"]),
         transform_list: ($: any) => choice(
-            entity_list($, ["Point", "Curve", "Surface", "Volume"]),
-            seq("Duplicata", "{", entity_list($, ["Point", "Curve", "Surface", "Volume"]), "}"),
+            entity_list($, ["Point", $.curve_keyword, "Surface", "Volume"]),
+            seq("Duplicata", "{", entity_list($, ["Point", $.curve_keyword, "Surface", "Volume"]), "}"),
             $.transform,
         ),
         real: (_: any) => token(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/),
@@ -47,7 +47,8 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
         // expression_char: (_: any) => token(/[^\]]+/),
         onelab_options: ($: any) => seq($.onelab_option, repeat(seq(",", $.onelab_option))),
         onelab_option: ($: any) => seq($.string, choice($.expression, $.string_expression)),
-        _curve_keyword: (_: any) => token(choice("Curve", "Line")),
+        curve_keyword: (_: any) => prec(1, choice("Curve", "Line")),
+        entity_keyword: ($: any) => choice("Point", $.curve_keyword, "Surface", "Volume"),
         string_literal: (_: any) => token(choice(seq('"', /[^"]*/, '"'), seq("'", /[^']*/, "'"))),
     };
 

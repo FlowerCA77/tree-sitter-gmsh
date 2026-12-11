@@ -128,8 +128,8 @@
                 "value": "Point"
               },
               {
-                "type": "STRING",
-                "value": "Curve"
+                "type": "SYMBOL",
+                "name": "curve_keyword"
               },
               {
                 "type": "STRING",
@@ -184,8 +184,8 @@
                     "value": "Point"
                   },
                   {
-                    "type": "STRING",
-                    "value": "Curve"
+                    "type": "SYMBOL",
+                    "name": "curve_keyword"
                   },
                   {
                     "type": "STRING",
@@ -252,8 +252,8 @@
                         "value": "Point"
                       },
                       {
-                        "type": "STRING",
-                        "value": "Curve"
+                        "type": "SYMBOL",
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -357,8 +357,9 @@
         }
       ]
     },
-    "_curve_keyword": {
-      "type": "TOKEN",
+    "curve_keyword": {
+      "type": "PREC",
+      "value": 1,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -372,6 +373,27 @@
           }
         ]
       }
+    },
+    "entity_keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Point"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "curve_keyword"
+        },
+        {
+          "type": "STRING",
+          "value": "Surface"
+        },
+        {
+          "type": "STRING",
+          "value": "Volume"
+        }
+      ]
     },
     "string_literal": {
       "type": "TOKEN",
@@ -1410,7 +1432,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1460,7 +1482,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1502,7 +1524,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1627,7 +1649,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -1720,7 +1742,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1758,7 +1780,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1796,7 +1818,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1859,7 +1881,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1901,7 +1923,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1951,7 +1973,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -1996,21 +2018,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "\""
-            },
-            {
-              "type": "SYMBOL",
-              "name": "string"
-            },
-            {
-              "type": "STRING",
-              "value": "\""
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "string_literal"
         },
         {
           "type": "SYMBOL",
@@ -2609,7 +2618,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -5715,7 +5724,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -6095,7 +6104,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -6185,7 +6194,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -7882,8 +7891,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "STRING",
-                    "value": "Curve"
+                    "type": "SYMBOL",
+                    "name": "curve_keyword"
                   },
                   {
                     "type": "STRING",
@@ -8529,7 +8538,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -8570,7 +8579,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -8682,7 +8691,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_curve_keyword"
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8760,7 +8769,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_curve_keyword"
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8813,7 +8822,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -8888,7 +8897,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_curve_keyword"
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -8995,7 +9004,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_curve_keyword"
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -9873,7 +9882,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -10464,7 +10473,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10566,7 +10575,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 }
               ]
             },
@@ -10620,7 +10629,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10675,7 +10684,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_curve_keyword"
+              "name": "curve_keyword"
             },
             {
               "type": "STRING",
@@ -10776,7 +10785,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -10855,7 +10864,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -11047,7 +11056,7 @@
                               },
                               {
                                 "type": "SYMBOL",
-                                "name": "_curve_keyword"
+                                "name": "curve_keyword"
                               },
                               {
                                 "type": "STRING",
@@ -11262,7 +11271,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_curve_keyword"
+                        "name": "curve_keyword"
                       },
                       {
                         "type": "STRING",
@@ -11435,7 +11444,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
@@ -11473,7 +11482,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_curve_keyword"
+                  "name": "curve_keyword"
                 },
                 {
                   "type": "STRING",
