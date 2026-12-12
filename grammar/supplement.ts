@@ -33,8 +33,11 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
     const supplements: Record<string, any> = {
         source_file: ($: any) => repeat($.source_file_command),
         source_file_command: ($: any) => $.base_source_file_command,
-        base_source_file_command: ($: any) => choice(...command_rule_names.map((name) => $[name])),
-
+        base_source_file_command: ($: any) => choice(
+            ...command_rule_names.map((name) => $[name]),
+            $.indexed_variable_assignment,
+            $.field_commands,
+        ),
         expression_char: ($: any) => $.string_expression,
         extrude_list: ($: any) => entity_list($, ["Point", $.curve_keyword, "Surface"]),
         transform_list: ($: any) => choice(
@@ -50,6 +53,33 @@ export function append_supplement_rules(rules: Record<string, any>): Record<stri
         curve_keyword: (_: any) => prec(1, choice("Curve", "Line")),
         entity_keyword: ($: any) => choice("Point", $.curve_keyword, "Surface", "Volume"),
         string_literal: (_: any) => token(choice(seq('"', /[^"]*/, '"'), seq("'", /[^']*/, "'"))),
+        indexed_variable_assignment: ($: any) =>
+            seq($.string__index, "[", $.expression, "]", choice("=", "+=", "-=", "*=", "/="), $.expression, ";"),
+        recursive_list_of_double: ($: any) => seq(
+            choice($.expression, $.expression_list_item),
+            repeat(seq(",", choice($.expression, $.expression_list_item))),
+        ),
+        list_of_double_with_braces: ($: any) => choice(
+            seq("{", "}"),
+            seq("{", $.recursive_list_of_double, "}"),
+            seq("-", "{", $.recursive_list_of_double, "}"),
+        ),
+        list_of_double: ($: any) => choice(
+            $.expression,
+            $.expression_list_item,
+            seq("{", "}"),
+            seq("{", $.recursive_list_of_double, "}"),
+            seq("-", "{", $.recursive_list_of_double, "}"),
+            seq($.expression, "*", "{", $.recursive_list_of_double, "}"),
+        ),
+        field_commands: ($: any) => choice(
+            seq($.string__index, "Field", "=", $.list_of_double, ";"),
+            seq("Field", "[", $.expression, "]", "=", $.string_reserved, ";"),
+            seq("Field", "[", $.expression, "]", ".", $.string_reserved, "=", $.expression, ";"),
+            seq("Field", "[", $.expression, "]", ".", $.string_reserved, "=", $.string_expression, ";"),
+            seq("Field", "[", $.expression, "]", ".", $.string_reserved, "=", $.list_of_double_with_braces, ";"),
+            seq("Field", "[", $.expression, "]", ".", $.string_reserved, ";"),
+        ),
     };
 
     // Supplements must not silently overwrite extracted rules.

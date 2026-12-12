@@ -8,10 +8,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from subprocess import run
 
-# ==================================================
-# Configuration
-# ==================================================
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GMSH_ROOT = PROJECT_ROOT / "gmsh"
 
@@ -30,10 +26,6 @@ ERROR_SPAN_PATTERN = re.compile(
     r"\s*-\s*\[(\d+),\s*(\d+)\]"
 )
 
-# ==================================================
-# Parse
-# ==================================================
-
 
 def parse_one(file: Path) -> dict:
     relative_path = file.relative_to(GMSH_ROOT)
@@ -42,13 +34,7 @@ def parse_one(file: Path) -> dict:
 
     try:
         result = run(
-            [
-                "tree-sitter",
-                "parse",
-                "--grammar-path",
-                str(PROJECT_ROOT),
-                str(file),
-            ],
+            ["tree-sitter", "parse", "--grammar-path", str(PROJECT_ROOT), str(file)],
             cwd=PROJECT_ROOT,
             capture_output=True,
             text=True,
@@ -78,14 +64,8 @@ def parse_one(file: Path) -> dict:
 
     if first_error:
         first_error = {
-            "start": [
-                int(first_error.group(1)),
-                int(first_error.group(2)),
-            ],
-            "end": [
-                int(first_error.group(3)),
-                int(first_error.group(4)),
-            ],
+            "start": [int(first_error.group(1)), int(first_error.group(2))],
+            "end": [int(first_error.group(3)), int(first_error.group(4))],
         }
 
     if errors or missing:
@@ -110,19 +90,11 @@ def parse_one(file: Path) -> dict:
         log_file = (ERROR_DIR / relative_path).with_suffix(".log")
         log_file.parent.mkdir(parents=True, exist_ok=True)
 
-        log_file.write_text(
-            result.stdout + "\n" + result.stderr,
-            encoding="utf-8",
-        )
+        log_file.write_text(result.stdout + "\n" + result.stderr, encoding="utf-8")
 
         record["log"] = log_file.relative_to(OUTPUT_DIR).as_posix()
 
     return record
-
-
-# ==================================================
-# Main
-# ==================================================
 
 
 def main() -> None:
@@ -150,18 +122,12 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {executor.submit(parse_one, file): file for file in files}
 
-        for completed, future in enumerate(
-            as_completed(futures),
-            start=1,
-        ):
+        for completed, future in enumerate(as_completed(futures), start=1):
             result = future.result()
             results.append(result)
 
             if completed == 1 or completed % PROGRESS_INTERVAL == 0 or completed == len(files):
-                print(
-                    f"Processed {completed} / {len(files)}",
-                    flush=True,
-                )
+                print(f"Processed {completed} / {len(files)}", flush=True)
 
     # Stable ordering.
     results.sort(key=lambda result: result["file"])
@@ -170,10 +136,6 @@ def main() -> None:
     with RESULT_FILE.open("w", encoding="utf-8") as output:
         for result in results:
             output.write(json.dumps(result, ensure_ascii=False) + "\n")
-
-    # ==================================================
-    # Summary
-    # ==================================================
 
     total_errors = sum(r["errors"] for r in results)
     total_missing = sum(r["missing"] for r in results)
@@ -196,15 +158,7 @@ def main() -> None:
     print(f"Elapsed:           {elapsed:.2f} s")
     print(f"Throughput:        {len(results) / elapsed:.2f} files/s")
 
-    # ==================================================
-    # Top 30
-    # ==================================================
-
-    failed = sorted(
-        (r for r in results if r["status"] != "ok"),
-        key=lambda r: r["errors"] + r["missing"],
-        reverse=True,
-    )
+    failed = sorted((r for r in results if r["status"] != "ok"), key=lambda r: r["errors"] + r["missing"], reverse=True)
 
     print()
     print("Top 30 files:")
@@ -214,4 +168,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

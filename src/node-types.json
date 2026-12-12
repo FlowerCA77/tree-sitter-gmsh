@@ -24,6 +24,14 @@
           "named": true
         },
         {
+          "type": "field_commands",
+          "named": true
+        },
+        {
+          "type": "indexed_variable_assignment",
+          "named": true
+        },
+        {
           "type": "loops_and_conditionals",
           "named": true
         },
@@ -441,6 +449,60 @@
     }
   },
   {
+    "type": "field_commands",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "list_of_double",
+          "named": true
+        },
+        {
+          "type": "list_of_double_with_braces",
+          "named": true
+        },
+        {
+          "type": "string__index",
+          "named": true
+        },
+        {
+          "type": "string_expression",
+          "named": true
+        },
+        {
+          "type": "string_reserved",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "indexed_variable_assignment",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "string__index",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "layers",
     "named": true,
     "fields": {},
@@ -454,6 +516,44 @@
         },
         {
           "type": "expression_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "list_of_double",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "expression_list_item",
+          "named": true
+        },
+        {
+          "type": "recursive_list_of_double",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "list_of_double_with_braces",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "recursive_list_of_double",
           "named": true
         }
       ]
@@ -753,6 +853,25 @@
         },
         {
           "type": "string_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "recursive_list_of_double",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "expression_list_item",
           "named": true
         }
       ]

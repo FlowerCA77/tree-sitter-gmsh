@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAX_ITERATIONS = 300
 MARKER = "/* AUTO_CONFLICTS */"
+REPORTS_FILE = Path(__file__).resolve().parent / "build" / "conflict_reports.jsonl"
 
 
 def find_conflict(node):
@@ -51,7 +52,15 @@ def make_conflict(interpretations):
     if len(names) < 2:
         return None
 
-    return tuple(names)
+    visited = set()
+    unique = []
+
+    for name in names:
+        if name not in visited:
+            visited.add(name)
+            unique.append(name)
+
+    return tuple(unique)
 
 
 def conflict_key(conflict):
@@ -80,10 +89,7 @@ def main():
         shutil.copytree(ROOT / "assets", work / "assets")
 
         # Reuse the installed CLI and dependencies.
-        (work / "node_modules").symlink_to(
-            ROOT / "node_modules",
-            target_is_directory=True,
-        )
+        (work / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
 
         temp_ambiguity = work / "grammar" / "ambiguity.ts"
         base_ambiguity = temp_ambiguity.read_text()
@@ -100,11 +106,7 @@ def main():
             temp_ambiguity.write_text(base_ambiguity.replace(MARKER, generated))
 
             result = subprocess.run(
-                [str(cli), "generate", "--json-summary"],
-                check=False,
-                cwd=work,
-                capture_output=True,
-                text=True,
+                [str(cli), "generate", "--json-summary"], check=False, cwd=work, capture_output=True, text=True
             )
 
             if result.returncode == 0:
@@ -164,20 +166,15 @@ def main():
 
         print("\n========== SUMMARY ==========")
         print(f"Collected conflicts: {len(conflicts)}")
-        print(json.dumps(reports, indent=2, ensure_ascii=False))
+        REPORTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with REPORTS_FILE.open("w", encoding="utf-8") as output:
+            for report in reports:
+                output.write(json.dumps(report, ensure_ascii=False) + "\n")
 
         print("\nSuggested declarations:")
         for conflict in conflicts:
-            visited = set()
-            unique = []
-
-            for name in conflict:
-                if name not in visited:
-                    visited.add(name)
-                    unique.append(f"$.{name}")
-
-            print(f"[{', '.join(unique)}],")
+            print(f"[{', '.join([f'$.{name}' for name in conflict])}],")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

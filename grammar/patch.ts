@@ -58,7 +58,7 @@ const patches = [
             string_reserved: ($: any) => choice($.string, "Min", "Max", "Step", "Box", "Cylinder"),
 
             string__index: ($: any) => seq(
-                choice($.string, seq("StringToName", "[", $.string_expression, "]")),
+                choice($.string, alias("Mesh", $.string), seq("StringToName", "[", $.string_expression, "]")),
                 repeat(seq("~", "{", $.expression, "}"))
             ),
 
